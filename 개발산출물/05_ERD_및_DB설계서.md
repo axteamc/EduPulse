@@ -1,6 +1,6 @@
-# EduPulse AI | 상세 ERD v1.0
+# 05. ERD 및 DB 설계서 — EduPulse AI (v1.0)
 
-[PostgreSQL 16 전체 DDL](schema.sql)에는 14개 테이블의 컬럼별 자료형·NULL·기본값·키·검사식·인덱스를 정의했다. 아래 그림은 관계와 주요 열을 보여준다. 세로선 두 개는 필수 한 건, 원은 0 허용, 갈래는 여러 건이다. 점선은 비식별 관계를 뜻한다.
+[PostgreSQL 16 전체 DDL](../contracts/schema.sql)에는 14개 테이블의 컬럼별 자료형·NULL·기본값·키·검사식·인덱스를 정의했다. 아래 그림은 관계와 주요 열을 보여준다. 세로선 두 개는 필수 한 건, 원은 0 허용, 갈래는 여러 건이다. 점선은 비식별 관계를 뜻한다.
 
 ```mermaid
 erDiagram
