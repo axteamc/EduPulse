@@ -1,6 +1,6 @@
-# EduPulse AI | HTTP API v1.0
+# 06. 기능·API 정의서 — EduPulse AI (v1.0)
 
-[OpenAPI 3.1](openapi.yaml)은 요청·응답 필드의 자료형, 필수 여부, null 허용, 열거값과 상태 코드를 정의한다. 본 문서는 호출 순서와 업무 규칙을 정의한다. [요구사항](02-requirements.md) · [DB](03-erd.md)
+[OpenAPI 3.1](../contracts/openapi.yaml)은 요청·응답 필드의 자료형, 필수 여부, null 허용, 열거값과 상태 코드를 정의한다. 본 문서는 호출 순서와 업무 규칙을 정의한다. [요구사항](02_요구사항_정의서.md) · [DB](05_ERD_및_DB설계서.md)
 
 ## 공통 규약
 
