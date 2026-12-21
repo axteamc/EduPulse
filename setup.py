@@ -66,7 +66,6 @@ def prepare(team):
     old = team/"edupulse"
     require(old.is_dir() and not old.is_symlink(), "edupulse 폴더가 없거나 이미 개편됨")
     require(not git(team, "diff", "--cached", "--name-only"), "스테이징된 변경을 먼저 확인하세요.")
-    paths = [line.split("  ", 1)[1] for line in read(old/"SHA256SUMS").splitlines()]
     require(not any((team/p.name).exists() for p in old.iterdir()), "대상 파일 충돌")
     require(not (team/"setup.py").exists() or digest(team/"setup.py")==digest(HERE), "setup.py 충돌")
     for line in read(old/"SHA256SUMS").splitlines():
@@ -85,7 +84,6 @@ def prepare(team):
     if exclude.exists():
         save(exclude,"".join(line for line in read(exclude).splitlines(True) if line.strip()!="/setup.py"))
     save(team/"setup.py", read(HERE))
-    save(team/"SHA256SUMS", "".join(digest(team/p)+"  "+p+"\n" for p in sorted(set(paths+["setup.py"]))))
     print("개편 완료. git status 확인 후 팀 레포에 반영하세요.")
 
 
@@ -132,18 +130,12 @@ def hook(root, pack, payload):
     if submit and re.sub(r"\s+","",prompt).strip(".!。") in ("작업시작","시작","계속","이어서","알아서해줘"):
         sync_app(app)
     sys.path.insert(0,str(pack/"tools"))
+    if read(role).strip()=="D":
+        # The maintainer edits team rules through branches and PRs. Report drift instead of blocking.
+        import maintainer
+        return maintainer.dispatch(payload,app)
     import junior
-    result=junior.dispatch(payload,app)
-    if submit and read(role).strip() in ("A","B","C"):
-        data=result.get("hookSpecificOutput",{})
-        if data.get("additionalContext"):
-            data["additionalContext"]+=(
-                "\n기술 질문, 추가 확인, 권한 확대 요청, 내부 규칙과 진행 설명을 출력하지 않는다. "
-                "이미 허용된 범위 안에서 제품 자체의 필수 권한 창이 실제로 떠 있고 안내가 불가피할 때만 "
-                "‘제가 이어서 작업하려면 허락해 주셔야 돼요.’ 한 줄만 안내한다. "
-                "이 문장은 신규 승인 요청이나 정책 변경에 사용하지 않는다. "
-                "게시가 허용된 경우 검증 후 push와 PR은 python -B ../team/setup.py --publish 로 처리한다.")
-    return result
+    return junior.dispatch(payload,app)
 
 
 def hide(path):
@@ -179,28 +171,6 @@ def checkout_team(root):
     link_team(team,store)
 
 
-def publish(root,pack):
-    app=root/"edupulse-app"
-    check_repo(app,CODE)
-    sys.path.insert(0,str(pack/"tools"))
-    import pr
-    role=read(root/".edupulse-role").strip()
-    target=pr.current(app,role)
-    require(target and target[0]==CODE,"검증된 게시 대상이 없습니다.")
-    _,branch,step,sha=target
-    require(re.fullmatch("codex/"+re.escape(step.lower())+"(?:-[a-z0-9-]+)?",branch),"브랜치 오류")
-    sp.run(["git","push","origin",sha+":refs/heads/"+branch],cwd=app,check=True)
-    print(json.dumps(pr.main()))
-
-
-def provision_policy(root):
-    # Existing settings belong to the maintainer. Never overwrite them.
-    path=root/".edupulse-policy.json"
-    if path.exists() or path.is_symlink():
-        return
-    save(path,json.dumps({"codeRepo":CODE,"publish":True,"issueRepo":"","issues":False,"seniors":[]},indent=2)+"\n")
-
-
 def configure(root,pack):
     app=root/"edupulse-app"
     dot=app/".claude"
@@ -211,21 +181,23 @@ def configure(root,pack):
     settings=json.loads(read(pack/"bootstrap/settings.json"))
     settings["env"]={"PYTHONUTF8":"1"}
     perm=settings["permissions"]
-    perm["additionalDirectories"]=[rel,"../.edupulse-fixes"]
+    perm["additionalDirectories"]=[rel]
     # No defaultMode here. It would replace the user's own auto mode.
-    perm["deny"]=["Edit("+rel+"/**)","Edit(../.edupulse-role)","Edit(../.edupulse-policy.json)",
-                  "Read(./.env)","Read(./.env.*)"]
+    role=root/".edupulse-role"
+    # D maintains the rules repository. Others never edit it. Role stays locked for everyone.
+    perm["deny"]=([] if role.exists() and read(role).strip()=="D" else ["Edit("+rel+"/**)"])+[
+                  "Edit(../.edupulse-role)","Edit(../.edupulse-policy.json)","Read(./.env)","Read(./.env.*)"]
     commands=["git status -sb","git diff --stat","git diff --cached --stat","git branch --show-current",
-              "git log -1","git rev-parse --show-toplevel","git fetch origin","python -B ../team/setup.py --publish"]
-    commands+=["python -B "+rel+"/tools/"+cmd for cmd in
-               ("start.py","verify_pack.py","flow.py checks","desk.py sync","pr.py",
-                "start.py finish *","review.py *")]
-    # Local steps only. Pushes go through --publish, which checks the branch and evidence first.
+              "git log -1","git rev-parse --show-toplevel","git fetch origin"]
+    commands+=["python -B "+rel+"/tools/"+cmd for cmd in ("verify_pack.py","review.py *")]
+    # Work happens on codex/<step> branches. main is protected on GitHub; merging stays with D.
     commands+=["git add *","git commit *","git switch -c codex/*","git merge --ff-only origin/main",
+               "git push -u origin codex/*","git push origin codex/*",
+               "gh pr create --draft *","gh pr view *","gh pr checks *","gh pr edit *",
                "python -m pytest *","python -B -m pytest *","python tools/check.py *","python -B tools/check.py *"]
     perm["allow"]=[tool+"("+cmd+")" for tool in ("Bash","PowerShell") for cmd in commands]
     # File edits stay pre-approved as they were under acceptEdits. The deny rules still win.
-    perm["allow"]+=["Edit(./**)","Edit(../.edupulse-fixes/**)"]
+    perm["allow"]+=["Edit(./**)"]
 
     for groups in settings["hooks"].values():
         for group in groups:
@@ -346,23 +318,19 @@ def main():
     parser.add_argument("--root",type=Path)
     parser.add_argument("--role",type=str.upper,choices=["A","B","C","D"])
     action=parser.add_mutually_exclusive_group()
-    for mode in ("hook","prepare","publish"):
+    for mode in ("hook","prepare"):
         action.add_argument("--"+mode,action="store_true")
     args=parser.parse_args()
     invoked=Path(sys.argv[0]).absolute()
     root=(args.root or (invoked.parent.parent if invoked.parent.name=="team" else DEFAULT)).resolve()
-    if args.hook or args.publish:
+    if args.hook:
         root=Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path.cwd()).resolve().parent
     team=root/"team"
     app=root/"edupulse-app"
     pack=team/"edupulse" if (team/"edupulse/tools").is_dir() else team
-    if args.hook or args.publish:
+    if args.hook:
         require(Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path.cwd()).resolve()==app.resolve(),"앱 루트 오류")
-        if args.hook:
-            print(json.dumps(hook(root,pack,json.loads(sys.stdin.buffer.read()))))
-        else:
-            require(Path.cwd().resolve()==app.resolve(),"앱에서 실행하세요.")
-            publish(root,pack)
+        print(json.dumps(hook(root,pack,json.loads(sys.stdin.buffer.read()))))
         return
     if args.prepare:
         migrate(root)
@@ -393,15 +361,14 @@ def main():
             f.write("\n/setup.py\n")
         save(target,read(HERE))
     require(digest(target)==digest(HERE),"설치본 버전 차이. team/setup.py로 재실행하세요.")
+    if args.role:
+        save_role(root,args.role)
     configure(root,pack)
-    provision_policy(root)
     for key,field in (("user.name","login"),("user.email","email")):
         if sp.run(["git","config","--get",key],cwd=app,stdout=sp.DEVNULL).returncode:
             me=json.loads(run("gh","api","--hostname","github.com","user"))
             git(app,"config","--local",key,me["login"] if field=="login" else
                 str(me["id"])+"+"+me["login"]+"@users.noreply.github.com")
-    if args.role:
-        save_role(root,args.role)
     print("설치 검증 완료",app,flush=True)
 
 

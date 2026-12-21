@@ -1,0 +1,47 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+# 완료 판정은 이 워크플로의 "CI ok" 하나다. main 보호 규칙에서 필수 상태 검사로 지정한다.
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config -q
+      - run: docker compose build api
+      - run: >-
+          docker compose run --rm --no-deps
+          -v "$PWD/tests:/app/tests:ro" -v "$PWD/tools:/app/tools:ro" api
+          sh -ec 'ruff check . && ruff format --check . && mypy main.py core.py'
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 검사기 자체 회귀
+        run: python3 -m pip install --quiet "pytest>=8,<10" && python3 -m pytest tools/test_check.py -q -p no:cacheprovider
+      - name: 스키마 제약과 시드 재실행
+        run: |
+          docker compose up -d --wait db
+          docker compose logs db | grep -F 'EduPulse constraints passed'
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d edupulse_d0 -f /docker-entrypoint-initdb.d/03-seed.sql
+      - name: 무상태 검사와 전체 회귀
+        run: python3 tools/check.py all
+      - if: failure()
+        run: docker compose logs db
+
+  result:
+    name: CI ok
+    runs-on: ubuntu-latest
+    needs: [static, check]
+    if: always()
+    steps:
+      - run: test "${{ needs.static.result }}" = success && test "${{ needs.check.result }}" = success

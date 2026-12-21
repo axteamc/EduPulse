@@ -9,10 +9,14 @@ Docker Compose v2 또는 v5에서 저장소 루트에서 실행한다. 로컬 �
 ```sh
 docker compose up -d --build --wait
 docker compose logs db
-docker compose run --rm api python -m pytest -q
+python tools/check.py all
 docker compose run --rm api sh -ec 'ruff check . && ruff format --check . && mypy main.py core.py'
 docker compose down
 ```
+
+## 검사
+
+`python tools/check.py <Step|all|integration>` 하나로 검사한다. 기록을 남기지 않고 지금 코드와 PR 기준 커밋만 본다. 민감 파일, 기존 스키마·마이그레이션 수정, 담당 밖 경로, 시험 DB 격리, 빈 단언을 먼저 보고, Docker 안 실제 PostgreSQL에서 pytest를 돌린다. 종료 코드는 0 통과, 1 코드·시험 문제, 2 실행 환경 문제, 3 다른 담당 소유 시험만 실패다. CI(`.github/workflows/ci.yml`)가 같은 명령을 다시 실행하고, 그 결과인 `CI ok`가 완료 판정이다. 검사기 자체 시험은 `python -m pytest tools/test_check.py`다.
 
 API는 http://127.0.0.1:18080 에서 실행한다. 포트 충돌 시 환경 변수 `D0_PORT`를 바꾼다. DB는 호스트에 공개하지 않는다. 개발용 비밀번호와 합성 자료만 사용한다. 단일 프로세스 재시작 시 JWT 키와 로그인 제한 기록이 초기화된다.
 

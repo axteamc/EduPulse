@@ -156,3 +156,16 @@ def test_replay_and_org_swap():
             )
             == 2
         )
+
+
+def test_production_mode_refused():
+    """D0.1-G3: 로컬 전용 모의 서버는 운영 모드에서 시작하지 않는다."""
+    import subprocess
+    import sys
+
+    env = {"D0_MODE": "production", "PATH": "/usr/local/bin:/usr/bin:/bin"}
+    result = subprocess.run(
+        [sys.executable, "-c", "import main"], env=env, capture_output=True, text=True
+    )
+    assert result.returncode != 0
+    assert "Local D0 only" in result.stderr
