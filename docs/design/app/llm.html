@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 모델 호출</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:20px}
+.safe-row td{height:auto;padding:10px 12px;background:var(--tile);font-size:11px;color:var(--mute);line-height:1.6}
+.safe-row b{color:var(--ink);font-weight:500}
+@media(max-width:900px){.fl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-page="llm" data-role="M">
+<div class="app"><main>
+<div class="bar"><span id="orgBar">[ llm ] · M 전용 · 기관 O1 · 프롬프트 원문 대신 마스킹 요약만 보여요</span><span id="rgBar">[2025-02-01, 2025-03-01)</span></div>
+<div class="hero"><div><h1>모델 호출 비용</h1><span class="d">USD 추정 = (입력 토큰 × 입력 단가 + 출력 토큰 × 출력 단가) ÷ 1,000,000</span><div class="big">0.41<sup>USD</sup></div><small>소수 8자리 0.41276400 · 단가를 몰라 계산 못 한 호출 1건 따로 있어요</small></div>
+<div class="grid2"><div class="t"><small>호출</small><b>23<i>회</i></b><em>성공 20 · 실패 3</em></div><div class="t"><small>입력 토큰</small><b>61.4<i>k</i></b><em>조회 결과 합계</em></div><div class="t"><small>출력 토큰</small><b>18.9<i>k</i></b><em>조회 결과 합계</em></div><div class="t ac"><small>산정 불가</small><b>1<i>건</i></b><em>단가 미제공 · null</em></div></div></div>
+<div class="fl">
+<div class="f"><label for="fr">from (필수)</label><input id="fr" type="date" required value="2025-02-01"></div>
+<div class="f"><label for="ut">until (필수 · 미포함 · 최대 90일)</label><input id="ut" type="date" required value="2025-03-01"></div>
+</div>
+<div class="cap"><span>호출 · 시작 시각 역순</span><div class="chips" role="group" aria-label="결과" id="rf"><button data-r="" aria-pressed="true">전체</button><button data-r="OK" aria-pressed="false">성공</button><button data-r="FAIL" aria-pressed="false">실패</button></div></div>
+<div class="tw"><table><thead><tr><th>시작 KST</th><th>생성</th><th>모델 · 템플릿</th><th class="n">입력/출력</th><th class="n">지연</th><th>결과</th><th class="n">USD</th><th>요약</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
+<p class="note">시안용 합성 데이터예요. 모델 이름과 단가는 자리 표시예요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const C=[
+  {t:'02.24 09:12',g:'GN–0091',m:'model-a · summary v3',tk:'2,812 / 806',lat:'4.2s',res:'OK',usd:'0.02053200',si:'[MASKED] org=O1 week=2025-02-17 activeRate=57.77 high=48',so:'{"summary":"주간 활동률 관찰...","observation":"...","action":"..."}'},
+  {t:'02.24 09:05',g:'GN–0090',m:'model-a · summary v3',tk:'2,790 / 0',lat:'30.0s',res:'MODEL_TIMEOUT',usd:'0.00837000',si:'[MASKED] org=O1 week=2025-02-17 activeRate=57.77 high=48',so:null},
+  {t:'02.21 16:40',g:'GN–0088',m:'model-a · coaching v2',tk:'1,944 / 612',lat:'3.1s',res:'OK',usd:'0.01501200',si:'[MASKED] week=2025-02-17 band=HIGH stalled=true (id removed)',so:'{"summary":"복귀 지원 안내...","observation":"...","action":"..."}'},
+  {t:'02.21 16:33',g:'GN–0087',m:'model-a · coaching v2',tk:'1,950 / 540',lat:'2.9s',res:'MODEL_INVALID',usd:'0.01395000',si:'[MASKED] week=2025-02-17 band=HIGH stalled=true (id removed)',so:'[REJECTED] 자유문 수치 포함으로 차단됨'},
+  {t:'02.20 11:02',g:'GN–0085',m:'model-b · summary v3',tk:'2,701 / 790',lat:'5.6s',res:'OK',usd:null,si:'[MASKED] org=O1 week=2025-02-10 activeRate=56.54 high=39',so:'{"summary":"전주 대비 관찰...","observation":"...","action":"..."}'}
+];
+let rf='',openId='';
+const draw=()=>{
+  $('rgBar').textContent=`[${$('fr').value}, ${$('ut').value})`;
+  const within=periodFilter();
+  const L=C.filter(c=>within&&within(c.t)&&(!rf||(rf=='OK'?c.res=='OK':c.res!='OK')));
+  const known=L.filter(c=>c.usd!==null);
+  const cost=known.reduce((sum,c)=>sum+Number(c.usd.replace('.','')),0)/1e8;
+  const success=L.filter(c=>c.res==='OK').length;
+  const tokens=i=>L.reduce((sum,c)=>sum+Number(c.tk.split('/')[i].replaceAll(',','')),0);
+  document.querySelector('.big').innerHTML=known.length?fmt(cost)+'<sup>USD</sup>':'<sup>자료 없음</sup>';
+  document.querySelector('.big+small').textContent=known.length?cost.toFixed(8)+' USD · 산정 가능한 호출 기준':'산정 가능한 호출이 없어요.';
+  const values=[L.length,tokens(0),tokens(1),L.length-known.length];
+  document.querySelectorAll('.grid2 b').forEach((b,i)=>b.textContent=values[i].toLocaleString('ko-KR'));
+  document.querySelector('.grid2 em').textContent='성공 '+success+' · 실패 '+(L.length-success);
+  $('tb').innerHTML=L.map(c=>`<tr><td class="mu">${c.t}</td><td class="k">${c.g}</td><td>${c.m}</td><td class="n" style="font-size:16px">${c.tk}</td><td class="n" style="font-size:16px">${c.lat}</td><td><span class="tag ${c.res=='OK'?'':'ac'}">${c.res}</span></td><td class="n${c.usd==null?' na':''}" style="font-size:14px">${c.usd??'산정 불가'}</td><td><button class="btn" data-id="${c.g}" aria-expanded="${openId===c.g}">${openId===c.g?'닫기':'요약'}</button></td></tr>`+(openId===c.g?`<tr class="safe-row"><td colspan="8"><b>safeInput:</b> ${c.si}<br><b>safeOutput:</b> ${c.so??'없음 (null)'}</td></tr>`:'')).join('');
+  if(!L.length)$('tb').innerHTML='<tr><td colspan="8" role="status">'+(within?'조건에 맞는 기록이 없어요.':'시작일과 종료일을 순서대로 입력해 주세요. 최대 90일이에요.')+'</td></tr>';
+};
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;openId=openId===b.dataset.id?'':b.dataset.id;draw()});
+chips($('rf'),b=>{rf=b.dataset.r;draw()});
+['fr','ut'].forEach(i=>$(i).addEventListener('input',draw));
+draw();
+}
+</script>
+</body>
+</html>

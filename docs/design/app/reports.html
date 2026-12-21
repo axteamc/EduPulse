@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 리포트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+.rw{display:grid;grid-template-columns:90px minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:58px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;padding:0 4px}
+.rw:hover{background:var(--tile)}
+.rw small{font-size:10px;color:var(--mute);display:block}
+.rw strong{font:500 13px "Noto Sans KR";letter-spacing:-.03em}
+.rw .v{font:300 26px "Inter Tight";color:var(--soft);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.new{border:1px solid var(--line);border-radius:2px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.new h2{font:500 18px "Noto Sans KR";letter-spacing:-.04em;margin:0 0 6px}
+.opt{display:flex;flex-direction:column;gap:2px}
+.opt button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;text-align:left;border:1px solid var(--line);background:var(--tile);border-radius:2px;padding:8px 10px}
+.opt button small{font-size:10px;color:var(--mute)}
+.opt button[aria-pressed=true]{border-color:var(--ac);background:var(--ac2)}
+.opt button:disabled{opacity:.45;cursor:default}
+.gen{display:none;border:1px solid var(--ac);border-radius:2px;padding:10px;gap:6px;flex-direction:column}
+.gen.on{display:flex}
+.gen b{font:300 34px/1 "Inter Tight";letter-spacing:-.05em;color:var(--ac);font-variant-numeric:tabular-nums}
+.gen.fail{border-color:var(--ink)}.gen.fail b{color:var(--ink)}
+.steps{display:flex;gap:3px}.steps i{flex:1;height:3px;background:var(--line)}.steps i.d{background:var(--ink)}.steps i.r{background:var(--ac)}
+.lbl{font-size:10px;color:var(--mute);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:center}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.rw{grid-template-columns:70px minmax(0,1fr) auto}.rw .v{display:none}}
+</style>
+</head>
+<body data-page="reports" data-role="R">
+<div class="app"><main>
+<div class="bar"><span>[ reports ] · 갱신 최근 순</span><div class="chips" role="group" aria-label="상태" id="sf"><button data-s="" aria-pressed="true">전체</button><button data-s="DRAFT" aria-pressed="false">DRAFT</button><button data-s="PENDING" aria-pressed="false">PENDING</button><button data-s="APPROVED" aria-pressed="false">APPROVED</button><button data-s="SENT" aria-pressed="false">SENT</button><button data-s="REJECTED" aria-pressed="false">REJECTED</button></div></div>
+<div class="filters">
+<div class="chips" role="group" aria-label="주 필터" id="wf"><button data-w="" aria-pressed="true">전체 주</button><button data-w="2025-02-17" aria-pressed="false">02.17</button><button data-w="2025-02-10" aria-pressed="false">02.10</button><button data-w="2025-02-03" aria-pressed="false">02.03</button></div>
+<div class="chips" role="group" aria-label="종류 필터" id="kf"><button data-k="" aria-pressed="true">전체 종류</button><button data-k="ORG_SUMMARY" aria-pressed="false">기관 요약</button><button data-k="PERSONAL_COACHING" aria-pressed="false">개인 코칭</button><button data-k="COURSE_IMPROVEMENT" aria-pressed="false">강의 개선</button><button data-k="LEARNING_CARD" aria-pressed="false">학습 카드</button></div>
+</div>
+<div class="lay">
+<div><h1>리포트</h1><span class="d">한 기관·주·범위·수신처·종류에 살아 있는 리포트는 하나예요 · 반려본만 예외</span>
+<div class="big" id="cnt"></div><small id="cntn"></small>
+<div id="ls" style="margin-top:18px"></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div></div>
+<div class="new" id="new"><h2>새 초안 만들기 (R 전용)</h2><span class="d">BT–0041 · 2025.02.17 주 · 생성 후 DRAFT v1로 시작해요</span>
+<div class="lbl">결과물 종류 (kind)</div><div class="chips" role="group" aria-label="종류" id="nk">
+<button data-k="ORG_SUMMARY" aria-pressed="true">기관 요약</button>
+<button data-k="PERSONAL_COACHING" aria-pressed="false">개인 코칭</button>
+<button data-k="COURSE_IMPROVEMENT" aria-pressed="false">강의 개선</button>
+<button data-k="LEARNING_CARD" aria-pressed="false">학습 카드</button>
+</div>
+<div class="lbl">범위</div><div class="opt" id="sc"><button aria-pressed="true" data-v="org"><span>기관 전체</span><small>courseId 없음</small></button><button aria-pressed="false" data-v="c"><span>C-103</span><small>강좌</small></button></div>
+<div class="lbl" id="rcLbl">기관 수신처 · 한 번에 하나</div><div class="opt" id="rc"></div>
+<div class="lbl">모델 응답 · 시연용</div><div class="chips" role="group" aria-label="모델 응답" id="md"><button aria-pressed="true" data-m="ok">정상</button><button aria-pressed="false" data-m="to">시간 초과</button></div>
+<button class="pill ac" id="go" style="margin-top:8px"><span>초안 요청</span><small>202 ticket</small></button>
+<div class="gen" id="gen" role="status"><span class="d" id="gs">GN–0091 · QUEUED</span><b id="gb">대기 중</b><div class="steps" id="gst"><i></i><i></i><i></i></div><span class="d" id="gm"></span></div>
+</div></div>
+<p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script src="fixtures.js"></script>
+<script>
+{
+const ORG_RC=[['기관 메일','RC–01 · v1 · 동의·활성',false],['기관 Slack','RC–02 · v3 · 동의·활성',false]];
+const PER_RC=[['개인 · U-1012 (이메일)','RC–11 · v1 · 동의·활성',false],['개인 · U-1043 (이메일)','RC–12 · 동의 철회 · 등록 필요',true]];
+let sf='',wf='',kf='',nk='ORG_SUMMARY';
+const draw=()=>{
+  const F=reports.filter(r=>(!sf||r.st===sf)&&(!wf||r.wk===wf)&&(!kf||r.kind===kf));
+  $('cnt').innerHTML=`${F.length}<sup>건</sup>`;
+  $('cntn').textContent=[sf||'모든 상태',wf||'전체 주',kf||'전체 종류'].join(' · ');
+  $('ls').innerHTML=F.map(r=>`<a class="rw" href="report.html?id=${r.id.slice(-4)}"><span><small>${r.id}</small><span class="tag ${r.st=='PENDING'?'ac':r.st=='SENT'?'ol':r.st=='REJECTED'?'ds':r.st=='APPROVED'?'ink':''}">${r.st}</span></span><span><small>${r.meta}</small><strong>${r.ttl}</strong></span><span class="v">v${r.v}</span><span class="d">열기 →</span></a>`).join('')||'<p class="d">조건에 맞는 리포트가 없어요.</p>';
+};
+const drawRc=()=>{
+  const personal=nk==='PERSONAL_COACHING'||nk==='LEARNING_CARD';
+  $('rcLbl').textContent=personal?'개인 수신처 (EMAIL 전용 · userId 일치 필수)':'기관 수신처 · 한 번에 하나';
+  const list=personal?PER_RC:ORG_RC;
+  $('rc').innerHTML=list.map((x,i)=>`<button aria-pressed="${i===0&&!x[2]}"${x[2]?' disabled':''}><span>${x[0]}</span><small>${x[1]}</small></button>`).join('');
+};
+chips($('sf'),b=>{sf=b.dataset.s;draw()});
+chips($('wf'),b=>{wf=b.dataset.w;draw()});
+chips($('kf'),b=>{kf=b.dataset.k;draw()});
+chips($('nk'),b=>{nk=b.dataset.k;drawRc()});
+chips($('sc'),()=>{});
+$('rc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('rc').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+chips($('md'),()=>{});
+$('go').addEventListener('click',()=>{
+  const query=new URLSearchParams({id:'0219',kind:nk,rc:String([...$('rc').children].findIndex(b=>b.ariaPressed==='true')),scope:document.querySelector('#sc [aria-pressed=true]').dataset.v});
+  const fail=document.querySelector('#md [aria-pressed=true]').dataset.m=='to';
+  const g=$('gen');g.className='gen on';$('go').disabled=true;
+  const seq=fail?[['RUNNING','모델 호출 중',1],['FAILED','만들지 못했어요',3]]:[['RUNNING','모델 호출 중',1],['RUNNING','근거 블록 넣는 중',2],['SUCCEEDED','초안이 생겼어요',3]];
+  let k=0;
+  const st=i=>$('gst').innerHTML=[0,1,2].map(x=>`<i class="${x<i?'d':x==i?'r':''}"></i>`).join('');
+  st(0);$('gm').textContent='2초마다 확인해요';
+  const t=setInterval(()=>{
+    const s=seq[k++];$('gs').textContent=`GN–0091 · ${s[0]}`;$('gb').textContent=s[1];st(s[2]);
+    if(s[0]=='SUCCEEDED'){$('gm').innerHTML=`<a href="report.html?${query}">RP–0219 · DRAFT v1 열기 →</a>`;clearInterval(t)}
+    if(s[0]=='FAILED'){g.classList.add('fail');$('gm').textContent='MODEL_TIMEOUT · 30초 안에 응답이 없었어요. 초안은 만들지 않았어요.';$('go').disabled=false;$('go').querySelector('span').textContent='새로 요청';clearInterval(t)}
+  },reduce?300:1300);
+});
+drawRc();draw();
+if(location.hash=='#new')$('new').scrollIntoView();
+}
+</script>
+</body>
+</html>

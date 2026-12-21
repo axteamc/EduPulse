@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 리포트 결재와 발송</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px;margin-top:22px;align-items:start}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.hd .big{margin-top:0;color:var(--soft);font-size:clamp(90px,11vw,150px);text-align:right}
+.hd .big sup{color:var(--mute);font-size:.16em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px}
+.flow div{border:1px solid var(--line);border-radius:2px;padding:6px 8px;min-height:56px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--mute);background:var(--tile)}
+.flow div b{font:500 12px "Inter Tight";color:var(--mute)}
+.flow .d{background:#fff}.flow .d b{color:var(--ink)}
+.flow .c{background:var(--ac);border-color:var(--ac);color:#ffffffbb}.flow .c b{color:#fff}
+.rcp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.facts .t{min-height:100px}.facts .t b{font-size:38px}
+.body{margin-top:4px;border:1px solid var(--line);border-radius:2px;padding:14px 16px 10px}
+.body textarea{width:100%;min-height:220px;border:0;resize:vertical;font:400 14px/1.8 "Noto Sans KR";letter-spacing:-.02em;background:none;padding:0}
+.body textarea[readonly]{color:#555}
+.body footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.ed-acts{display:flex;gap:6px;align-items:center}
+.conf{display:none;margin-top:8px;border:1px solid var(--ac);background:var(--ac2);border-radius:2px;padding:10px 12px;font-size:11px;color:var(--ink);gap:6px;flex-direction:column}
+.conf.on{display:flex}
+.actions{display:flex;flex-direction:column;gap:8px;position:sticky;top:16px}
+.act{display:flex;flex-direction:column;gap:4px}
+.act button{height:48px;border:1px solid var(--line);border-radius:2px;background:var(--tile);display:flex;justify-content:space-between;align-items:center;padding:0 12px;font:500 13px "Noto Sans KR"}
+.act button small{font:400 10px "Inter Tight";color:var(--mute)}
+.act button.pri{background:var(--ac);border-color:var(--ac);color:#fff}.act button.pri small{color:#ffffffaa}
+.act button:disabled{opacity:.38;cursor:default}
+.why{font-size:10px;color:var(--mute);min-height:15px}
+.rej,.rec{display:none;flex-direction:column;gap:4px}.rej.on,.rec.on{display:flex}
+.rej textarea,.rec input{border:1px solid var(--ink);border-radius:2px;padding:8px;font:400 12px "Noto Sans KR";background:#fff}
+.rej textarea{min-height:80px;resize:vertical}
+.rej .row,.rec .row{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.dl{border:1px solid var(--line);border-radius:2px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.dl .s{font:300 40px/.9 "Inter Tight";letter-spacing:-.05em;color:var(--soft);font-variant-numeric:tabular-nums}
+.dl.ok .s{color:var(--ink)}.dl.un{border-color:var(--ac)}.dl.un .s{color:var(--ac)}
+.dl ol{margin:0;padding:0;list-style:none;font-size:10px;color:var(--mute)}
+.dl li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
+.log{font-size:10px;color:var(--mute);line-height:1.8;border-top:1px solid var(--line);padding-top:8px;max-height:200px;overflow:auto}
+@media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.actions{position:static}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body data-page="report" data-role="P">
+<div class="app"><main>
+<div class="bar"><span>[ report ] · RP–0218 · 기관 요약</span><span>BT–0041 · 2025.02.17 주 · 전체 강좌 · <a href="reports.html" style="color:inherit">목록으로</a></span></div>
+<div class="lay">
+<div>
+<div class="hd"><div><h1>2월 셋째 주<br>학습 공백 요약</h1><span class="d">상태가 바뀔 때마다 버전이 1씩 올라가요</span></div><div class="big" id="ver"></div></div>
+<div class="flow" id="flow" aria-label="상태 단계"></div>
+<div class="rcp"><span class="tag ink">기관 메일 · RC–01 v1</span><span class="d">동의·활성 확인됨 · 주소 원문은 보이지 않아요</span></div>
+<div class="cap"><span>근거 · 서버가 넣은 수치라 고칠 수 없어요</span><span>산식 v1.0</span></div>
+<div class="facts">
+<div class="t lock"><small>관측자 활동률</small><b>57.77<i>%</i></b><em>238 ÷ 412</em></div>
+<div class="t lock ac"><small>HIGH 공백</small><b>48<i>명</i></b><em>14일 이상</em></div>
+<div class="t lock"><small>평균 세션</small><b>41.36<i>분</i></b><em>유효 쌍 1,284</em></div>
+<div class="t lock"><small>정체 강좌</small><b>2<i>개</i></b><em>C-101 · C-103</em></div>
+</div>
+<div class="body"><label for="bd" class="cap" style="margin:0 0 8px"><span>본문 · 제목·목록·강조만</span><span id="ed"></span></label>
+<textarea id="bd">## 이번 주 관찰
+- 오랫동안 접속이 없는 분들이 지난주보다 늘었어요.
+- 일부 강좌에서 진도가 같은 자리에 머문 분들이 보여요.
+
+## 권장 행동
+- 오랫동안 쉬고 계신 분들께 **짧은 복귀 안내**를 보내 주세요.
+- 정체 구간이 있는 강좌는 해당 차시 보충 자료를 함께 안내해 주세요.</textarea>
+<footer><span>본문에는 숫자·링크·개인정보를 넣지 않아요</span>
+<div class="ed-acts"><span id="chg">변경 없음</span><button class="btn" id="saveBtn" disabled>저장 (PATCH)</button><button class="btn" id="confBtn" title="EP-07 409 버전 충돌 시연">409 충돌 시연</button></div></footer>
+<div class="conf" id="confBox" role="alert">
+<strong>버전 충돌 (409 VERSION_CONFLICT) · 내가 쓴 본문은 그대로 보존됐어요.</strong>
+<span>다른 탭에서 버전이 먼저 올라갔어요. 최신본을 확인한 뒤 다시 저장해 주세요.</span>
+<div id="latest"></div><div><button class="btn" id="confClose">최신본 확인 완료 (내 입력 유지)</button></div>
+</div>
+</div>
+</div>
+<div class="actions">
+<div class="cap" style="margin:0"><span>보는 역할 · 시연용</span><span>역할은 배타적</span></div>
+<div class="chips" role="group" aria-label="역할" id="role"><button data-r="R">R 요청자</button><button data-r="P">P 승인자</button><button data-r="M">M 관리자</button></div>
+<div class="cap" style="margin:8px 0 0"><span>할 수 있는 일</span><span id="who"></span></div>
+<div class="act" id="act"></div>
+<div class="why" id="why" role="status"></div>
+<div class="rej" id="rej"><label for="rs" class="row"><span>반려 사유 · 꼭 적어 주세요</span><span id="rn">0 / 500</span></label><textarea id="rs" maxlength="500"></textarea><div class="act"><button id="rok" disabled>반려 확정 <small>REJECTED</small></button></div></div>
+<div class="rec" id="rec"><label for="ev" class="row"><span id="recTtl">대사 증빙 번호 · 필수 (evidenceRef)</span><span>예: prov-20250224-01</span></label><input id="ev" maxlength="128" placeholder="제공자 접수/미접수 확인 번호"><div class="act"><button id="recOk" class="pri" disabled>대사 확정 <small>POST /reconcile</small></button></div></div>
+<div class="cap" style="margin:8px 0 0"><span>모의 제공자 응답</span><span>시연용</span></div>
+<div class="chips" role="group" aria-label="제공자 응답" id="pv"><button data-p="ACCEPTED" aria-pressed="true">접수</button><button data-p="FAILED" aria-pressed="false">실패</button><button data-p="UNKNOWN" aria-pressed="false">불명</button></div>
+<div class="dl" id="dl" hidden><div class="cap" style="margin:0"><span>발송 DL–0001 (C 슬롯)</span><span id="dlat"></span></div><div class="s" id="dls"></div><span class="d" id="dlm"></span><ol id="att"></ol></div>
+<div class="log" id="log" aria-label="감사 이력"></div>
+</div></div>
+<p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
+</main></div>
+<div class="modal-bg" id="mbg" role="dialog" aria-modal="true" aria-labelledby="mttl">
+<div class="modal"><h2 id="mttl">작업 확인</h2><div class="meta" id="mmeta"></div><div class="btns"><button class="btn" id="mcan">취소</button><button class="btn" id="mok" style="background:var(--ac);border-color:var(--ac);color:#fff">실행</button></div></div>
+</div>
+<script src="ep.js"></script>
+<script src="fixtures.js"></script>
+<script>
+{
+const report=selectedReport();
+if(!report){
+  document.querySelector('main').textContent='리포트를 찾을 수 없어요.';
+}else{
+let id=report.id;
+const target=report.meta.split(' · ')[1];
+const revoked=target==='U-1043';
+const recipient={'기관 메일':'기관 메일 · RC–01 v1','기관 Slack':'기관 Slack · RC–02 v3','U-1012':'U-1012 · RC–11 v1','U-1043':'U-1043 · RC–12 동의 철회'}[target];
+document.querySelector('.bar span').textContent=id+' · '+report.meta;
+document.querySelector('.bar span:last-child').firstChild.textContent='BT–0041 · '+report.wk.replaceAll('-','.')+' 주 · '+(report.scope||'전체 강좌')+' · ';
+document.querySelector('h1').textContent=report.ttl;
+document.querySelector('.rcp .tag').textContent=recipient;
+if(revoked)document.querySelector('.rcp .d').textContent='동의가 철회되어 승인·발송할 수 없어요.';
+if(id!=='RP–0218'){
+  document.querySelector('.facts').textContent='이 시연에는 해당 리포트의 근거 상세가 없어요.';
+  $('bd').value='## '+kinds[report.kind]+'\n학습 흐름을 돌아보고 다음 활동을 계획해 보세요.';
+}
+const S={status:report.st,v:report.v,role:id==='RP–0204'?'M':report.st==='DRAFT'?'R':'P',dirty:false,conflict:false,del:null,tries:0,recOut:null};
+let pendingAction=null,lastFocus=null;
+const log=m=>{
+  const row=document.createElement('div');
+  row.textContent=`${id} v${S.v} · ${S.role} · ${m}`;
+  $('log').prepend(row);
+};
+const ST=['DRAFT','PENDING','APPROVED','SENT'];
+const A={
+submit:{l:'제출',c:'PENDING',ok:s=>s.status=='DRAFT'&&s.role=='R',why:'제출은 DRAFT에서 작성자만 할 수 있어요'},
+approve:{l:'승인',c:'APPROVED',pri:1,ok:s=>!revoked&&s.status=='PENDING'&&s.role=='P',why:'승인은 PENDING에서 P만 할 수 있어요',confirm:'승인 후 본문·근거·수신처가 잠겨요.'},
+reject:{l:'반려',c:'사유 필수',ok:s=>s.status=='PENDING'&&s.role=='P'},
+send:{l:'발송',c:'202 queued',pri:1,ok:s=>s.status=='APPROVED'&&s.role=='P'&&!s.del,why:'발송은 APPROVED에서 P만 할 수 있어요',confirm:recipient+'로 발송 작업을 등록해요.'},
+retry:{l:'재시도',c:'',ok:s=>s.del&&s.del.state=='FAILED'&&s.role=='P'&&s.tries<3,confirm:'확정 실패 건을 다시 발송 큐에 올려요.'},
+recA:{l:'대사 · 접수 확인',c:'evidenceRef 필수',ok:s=>s.del&&s.del.state=='UNKNOWN'&&s.role=='M'},
+recF:{l:'대사 · 미접수 확인',c:'evidenceRef 필수',ok:s=>s.del&&s.del.state=='UNKNOWN'&&s.role=='M'},
+clone:{l:'반려본 복제',c:'새 DRAFT v1',ok:s=>s.status=='REJECTED'&&s.role=='R'}};
+const draw=()=>{const i=S.status=='REJECTED'?1:ST.indexOf(S.status);
+$('flow').innerHTML=ST.map((s,k)=>`<div class="${k<i?'d':''} ${k==i?'c':''}"><span>0${k+1}</span><b>${S.status=='REJECTED'&&k==1?'REJECTED':s}</b></div>`).join('');
+$('ver').innerHTML=`v${S.v}<sup>version</sup>`;
+const canEdit=(S.status=='DRAFT'&&S.role=='R')||(S.status=='PENDING'&&S.role=='P');$('bd').readOnly=!canEdit;
+const invalid=!$('bd').value.trim()||/[\p{N}<>@{}]|https?:|www\./iu.test($('bd').value);
+$('saveBtn').disabled=!canEdit||!S.dirty||invalid||S.conflict;
+$('confBtn').disabled=!canEdit||S.conflict;
+if(S.dirty)$('chg').textContent=invalid?'본문을 확인해 주세요. 숫자·링크·개인정보는 제외해 주세요.':'편집 중 · 저장 전';
+const blocked=S.dirty||S.conflict;
+$('role').querySelectorAll('button').forEach(b=>b.disabled=blocked);
+$('rok').disabled=blocked||!$('rs').value.trim();
+$('ed').textContent=canEdit?`${S.role}가 편집 후 저장할 수 있어요`:['APPROVED','SENT'].includes(S.status)?'승인 후 잠겼어요':'이 역할은 읽기만 해요';
+$('role').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==S.role));$('who').textContent=S.status;
+A.retry.c=`${S.tries}/3회`;
+const show=Object.entries(A).filter(([k,a])=>a.ok(S)||['approve','send'].includes(k)||(k=='submit'&&S.status=='DRAFT'));
+$('act').innerHTML=show.map(([k,a])=>`<button data-a="${k}" class="${a.pri&&a.ok(S)?'pri':''}" ${!blocked&&a.ok(S)?'':'disabled aria-describedby="why"'}>${a.l}<small>${a.c}</small></button>`).join('');
+const bl=show.find(([k,a])=>!a.ok(S)&&a.why);$('why').textContent=blocked?'저장 후 진행해 주세요.':revoked?'수신 동의가 필요해요.':bl?bl[1].why:'';
+if(!(S.status=='PENDING'&&S.role=='P'))$('rej').classList.remove('on');
+if(!(S.del&&S.del.state=='UNKNOWN'&&S.role=='M'))$('rec').classList.remove('on')};
+const drawDel=()=>{const d=S.del;if(!d){$('dl').hidden=true;return}$('dl').hidden=false;$('dl').className='dl '+(d.state=='ACCEPTED'?'ok':d.state=='UNKNOWN'?'un':'');
+$('dls').textContent=d.state;
+$('dlm').textContent={QUEUED:'발송 의도를 먼저 기록했어요',SENDING:'제공자에게 보내는 중 · 버전은 그대로예요',ACCEPTED:'제공자가 접수했어요 · 읽음은 보장하지 않아요',FAILED:'명시적 미접수 · P가 다시 보낼 수 있어요',UNKNOWN:'결과를 알 수 없어요 · 자동으로 다시 보내지 않고 M이 대사해요'}[d.state];
+$('dlat').textContent=d.state=='ACCEPTED'?(d.ref||'providerRef 있음'):'';
+$('att').innerHTML=d.att.map((a,i)=>`<li><span>시도 ${i+1}</span><span>${a}</span></li>`).join('')};
+const run=()=>{if(!$('dl'))return;const out=document.querySelector('#pv [aria-pressed=true]').dataset.p;S.del.state='SENDING';S.del.att.push('SENDING…');drawDel();
+setTimeout(()=>{if(!$('dl'))return;S.del.state=out;S.del.att[S.del.att.length-1]=out;S.v++;
+if(out=='ACCEPTED'){S.status='SENT';S.del.ref='mock-1';log('제공자 접수 · SENT')}else if(out=='FAILED')log('명시적 미접수 · APPROVED 유지');else log('결과 불명 · M 대사 필요');draw();drawDel()},reduce?200:1600)};
+const openModal=(ttl,msg,fn)=>{lastFocus=document.activeElement;pendingAction=fn;$('mttl').textContent=ttl;document.querySelector('.app').inert=true;$('mmeta').textContent=`대상: ${id} · 현재 버전: v${S.v} (${S.status})\n${msg}`;$('mbg').classList.add('on');$('mok').focus()};
+const closeModal=()=>{document.querySelector('.app').inert=false;$('mbg').classList.remove('on');pendingAction=null;if(lastFocus)lastFocus.focus()};
+document.addEventListener('keydown',e=>{if(pendingAction&&e.key==='Escape')closeModal()});
+$('mcan').addEventListener('click',closeModal);
+$('mok').addEventListener('click',()=>{const fn=pendingAction;closeModal();if(fn)fn()});
+const exec=k=>{
+  if(k=='approve'){S.status='APPROVED';S.v++;log('승인 · 본문·근거·수신처 지문 보존')}
+  if(k=='submit'){S.status='PENDING';S.v++;log('제출')}
+  if(k=='send'||k=='retry'){if(k=='retry')S.tries++;S.v++;S.del=S.del||{att:[]};S.del.state='QUEUED';log(k=='send'?'발송 접수 · 발송 행 QUEUED':`재시도 ${S.tries}/3`);draw();drawDel();setTimeout(run,reduce?100:900);return}
+  if(k=='clone'){id='RP–0220';document.querySelector('.bar span').textContent=id+' · '+report.meta;S.status='DRAFT';S.v=1;S.del=null;S.tries=0;log('반려본 복제 · 새 ID로 시작, 원본은 종료')}
+  draw();drawDel();
+};
+$('act').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.a;
+  if(k=='reject'){$('rej').classList.add('on');$('rs').focus();return}
+  if(k=='recA'||k=='recF'){S.recOut=k=='recA'?'ACCEPTED':'FAILED';$('recTtl').textContent=k=='recA'?'대사 · 접수 확인 번호 (evidenceRef)':'대사 · 미접수 확인 번호 (evidenceRef)';$('rec').classList.add('on');$('ev').focus();return}
+  if(A[k].confirm){openModal(`${A[k].l} 확인`,A[k].confirm,()=>exec(k));return}
+  exec(k);
+});
+$('rs').addEventListener('input',()=>{$('rn').textContent=`${$('rs').value.length} / 500`;$('rok').disabled=S.dirty||S.conflict||!$('rs').value.trim()});
+$('rok').addEventListener('click',()=>openModal('반려 확정','반려 사유를 기록하고 REJECTED로 전환해요.',()=>{S.status='REJECTED';S.v++;log('반려 · 사유 기록');$('rs').value='';$('rok').disabled=true;draw()}));
+$('ev').addEventListener('input',()=>{$('recOk').disabled=!$('ev').value.trim()});
+$('recOk').addEventListener('click',()=>{
+  const ref=$('ev').value.trim();
+  openModal('대사 확정',`판정: ${S.recOut} · 증빙 번호: ${ref}`,()=>{
+    S.del.state=S.recOut;S.del.ref=ref;if(S.recOut=='ACCEPTED')S.status='SENT';S.v++;
+    log(`대사 · ${S.recOut} (${ref})`);$('ev').value='';$('recOk').disabled=true;$('rec').classList.remove('on');draw();drawDel();
+  });
+});
+$('role').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.role=b.dataset.r;renderNav(S.role);draw()}});
+chips($('pv'),()=>{});
+$('bd').addEventListener('input',()=>{S.dirty=true;$('chg').textContent='편집 중 · 저장 전';draw()});
+$('saveBtn').addEventListener('click',()=>{S.dirty=false;S.v++;$('chg').textContent=`v${S.v} 저장됨`;log('본문 저장 (PATCH)');draw()});
+$('confBtn').addEventListener('click',()=>{
+  S.conflict=true;S.dirty=true;
+  $('latest').textContent=`최신본 v${S.v+1} · 다른 탭에서 작성한 내용\n학습을 다시 시작할 수 있도록 짧은 안내를 보내 주세요.`;
+  $('confBox').classList.add('on');draw();
+});
+$('confClose').addEventListener('click',()=>{
+  S.conflict=false;S.v++;$('confBox').classList.remove('on');draw();
+});
+if(id==='RP–0204')S.del={state:'UNKNOWN',att:['UNKNOWN']};
+if(S.status==='SENT')S.del={state:'ACCEPTED',att:['ACCEPTED']};
+renderNav(S.role);log('조회 · '+S.status);draw();drawDel();
+}
+}
+</script>
+</body>
+</html>

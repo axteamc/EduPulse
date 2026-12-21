@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+</head>
+<body data-page="dashboard" data-role="P">
+<div class="app"><main>
+<div class="bar"><span>[ weekly ] · 주 시작 월요일 00시 KST</span><div class="chips" role="group" aria-label="주 선택" id="wk"></div></div>
+<div class="hero">
+<div><h1>이번 주 관측자 활동률</h1><span class="d" id="rng"></span>
+<div class="big" id="rate"></div><small id="rateN"></small></div>
+<div class="grid2">
+<div class="t"><small>주간 활동자</small><b id="k1"></b><em>login 또는 강의 이벤트</em></div>
+<div class="t"><small>관측 인원</small><b id="k2"></b><em>수집 시작 ~ E 미만</em></div>
+<div class="t"><small>평균 세션</small><b id="k3"></b><em id="k3n"></em></div>
+<div class="t"><small>평균 진도율</small><b id="k4"></b><em id="k4n"></em></div>
+</div></div>
+<div class="cap"><span>공백 · 마지막 활동 이후 날짜</span><span>NORMAL 0–6 · WATCH 7–13 · HIGH 14+</span></div>
+<div class="grid4">
+<div class="t pale"><small>NORMAL</small><b id="g0" style="font-size:64px"></b><em>0–6일</em></div>
+<div class="t ink"><small>WATCH</small><b id="g1" style="font-size:64px"></b><em>7–13일</em></div>
+<div class="t ac"><small>HIGH</small><b id="g2" style="font-size:64px"></b><em>14일 이상</em></div>
+<div class="t pale"><small>정체 강좌 인원</small><b id="g3" style="font-size:64px"></b><em>14일 같은 진도, 30 미만</em></div>
+</div>
+<div class="band" role="status"><div><small>// alert · 지원 후보</small><p id="al"></p></div><a href="risk.html">위험 후보 보기</a></div>
+<div class="cap"><span>강좌별 · E 이전에 관측된 강좌</span><span>강좌 ID순 · 원천 데이터에 강좌명 없음</span></div>
+<div class="tw"><table><thead><tr><th>강좌 ID</th><th class="n">활동</th><th>활동률</th><th class="n">세션 분</th><th class="n">진도율</th><th class="n">정체</th></tr></thead><tbody id="cs"></tbody></table></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
+<p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const W={'02.03':[221,398,43.08,1196,41.75,861,281,84,33,15],'02.10':[229,405,40.92,1240,44.10,880,272,94,39,17],'02.17':[238,412,41.36,1284,46.20,903,268,96,48,21]};
+const C=[['C-101',94,138,38.40,31.12,6],['C-102',71,120,44.85,52.90,4],['C-103',48,101,46.10,38.75,9],['C-104',25,53,null,61.20,2]];
+let wk='02.17';
+const draw=()=>{const w=W[wk];
+$('rate').innerHTML=`${fmt(w[0]/w[1]*100)}<sup>%</sup>`;$('rateN').textContent=`활동 ${w[0]}명 ÷ 관측 ${w[1]}명 · 등록 명부 기준이 아니에요`;
+$('k1').innerHTML=`${w[0]}<i>명</i>`;$('k2').innerHTML=`${w[1]}<i>명</i>`;$('k3').innerHTML=`${fmt(w[2])}<i>분</i>`;$('k3n').textContent=`유효 쌍 ${w[3].toLocaleString()}`;$('k4').innerHTML=`${fmt(w[4])}<i>%</i>`;$('k4n').textContent=`표본 ${w[5]}쌍`;
+['g0','g1','g2','g3'].forEach((g,i)=>$(g).textContent=w[6+i]);
+const [m,d]=wk.split('.').map(Number);const e=new Date(2025,m-1,d+6);
+$('rng').textContent=`2025.${wk} 월 – ${String(e.getMonth()+1).padStart(2,'0')}.${String(e.getDate()).padStart(2,'0')} 일 · 공백 기준 ${e.getMonth()+1}.${e.getDate()}`;
+const prev={'02.03':null,'02.10':33,'02.17':39}[wk];
+$('al').textContent=`14일 이상 활동이 없는 사람이 ${w[8]}명이에요.`+(prev==null?' 지난주와 비교할 자료가 없어요.':` 지난주보다 ${w[8]-prev}명 늘었어요.`);
+const k=wk=='02.17'?1:wk=='02.10'?.94:.9;
+pageRows(C,rows=>$('cs').innerHTML=rows.map(c=>{const a=Math.round(c[1]*k),r=a/c[2]*100;return `<tr><td class="k">${c[0]}</td><td class="n">${a}</td><td>${fmt(r)}%<div class="rb"><i style="width:${r}%"></i></div></td><td class="n${c[3]==null?' na':''}">${fmt(c[3])}</td><td class="n">${fmt(c[4])}</td><td class="n">${c[5]}</td></tr>`}).join(''))};
+$('wk').innerHTML=Object.keys(W).map(k=>`<button data-w="${k}" aria-pressed="${k==wk}">${k}${k=='02.17'?' · 최근':''}</button>`).join('');
+chips($('wk'),b=>{wk=b.dataset.w;draw()});draw();
+}
+</script>
+</body>
+</html>

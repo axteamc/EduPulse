@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse AI 디자인 레퍼런스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:#f6f6f4;color:#111;font:400 12px/1.5 "Inter Tight","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1280px;margin:0 auto;padding:32px max(4vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+header small{display:block;font-size:11px;color:#6b6b66;margin-bottom:12px}
+h1{font:300 clamp(28px,3.4vw,44px)/1.15 "Noto Sans KR";letter-spacing:-.05em;margin:0}
+header p{margin:0;color:#6b6b66;max-width:38em}
+.g{max-width:1280px;margin:0 auto;padding:8px max(4vw,16px) 60px}.grp{margin-top:28px}.grp h2{font:500 20px "Noto Sans KR";letter-spacing:-.04em;margin:0 0 4px}.grp>p{margin:0 0 12px;color:#6b6b66}.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+a.c{display:flex;flex-direction:column;background:#fff;border:1px solid #e6e6e3;border-radius:2px;color:inherit;text-decoration:none;overflow:hidden}
+a.c:focus-visible{outline:2px solid #001c91;outline-offset:3px}
+.pv{position:relative;aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid #e6e6e3;background:#fff}
+.pv iframe{position:absolute;left:0;top:0;width:1280px;height:960px;border:0;transform-origin:0 0;pointer-events:none}
+.c div.tx{padding:12px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.c small{font-size:10px;color:#6b6b66}
+.c b{font:500 16px "Noto Sans KR";letter-spacing:-.04em}
+.c span{color:#6b6b66;font-size:12px}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div><small>// EduPulse AI · DESIGN.md v1.0 기준</small><h1>EduPulse AI<br>전체 화면 디자인 레퍼런스</h1></div>
+<p>채택된 A 날씨 방식 + 남색 강조(#001C91) 기준의 전체 화면 10종이에요. API 계약(v1.0 + UI 확장안)과 요구사항(FR-01~11), 표준 패턴(EP-01~12)을 반영했고 데이터는 모두 합성 예시예요.</p></header>
+<div class="g" id="g"></div>
+<script>
+{
+const G=[{t:'전체 화면 · 10개 시안',d:'왼쪽 메뉴로 화면끼리 오갈 수 있어요. 관리자 M 화면에서는 기관 전환기(O1/O2)도 확인할 수 있어요.',i:[
+['app/login.html','00 · 공통','로그인','이메일·비밀번호 로그인, 실패 시 계정 존재 미구분 안내 및 429 제한 안내.'],
+['app/dashboard.html','01 · RPM','대시보드','큰 활동률, 지표 타일, NORMAL/WATCH/HIGH/정체, HIGH 경보 띠, 강좌 ID별 표와 더 보기.'],
+['app/risk.html','02 · RPM','위험 후보','band·stalled·강좌 칩 필터(AND), 복수 강좌 표시, NORMAL 정체 안내, 코칭 초안 진입.'],
+['app/diagnostics.html','03 · RPM','비효율 진단 (FR-09)','6종 진단(①~⑥) 요약 타일, 강좌·코드 필터, 표본 수와 미판정(null) 구분.'],
+['app/imports.html','04 · R','적재','파일·기간·단위 선택, state 필터, 3단계 진행 막대(QUEUED·RUNNING·SUCCEEDED)와 더 보기.'],
+['app/quality.html','05 · RPM','품질·진단','처분 합계 막대와 코드별 행 진단. 역할 전환으로 P(403 제한) 분기 확인.'],
+['app/reports.html','06 · RPM','리포트 목록·초안 생성','상태·주·종류(FR-10·11 포함) 필터, R 전용 초안 생성, 모델 시간 초과 시연.'],
+['app/report.html','06 · RP','리포트 결재·발송','명시적 저장·409 충돌 복구(EP-07), 확인 창(EP-08), 대사 증빙 번호(evidenceRef) 입력.'],
+['app/history.html','07 · RPM','이력','기간 집계 타일, 미대사 UNKNOWN 경보 띠, 기간·리포트 필터, 감사 로그 표.'],
+['app/llm.html','08 · M','모델 호출 비용','기간 입력, USD 추정 합계, 토큰·산정 불가 타일, 결과 필터, 마스킹 요약 펼침 보기.']]}];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('g').innerHTML=G.map(g=>`<section class="grp"><h2>${esc(g.t)}</h2>${g.d?`<p>${esc(g.d)}</p>`:''}<div class="g2">`+g.i.map(x=>`<a class="c" href="${x[0]}"><div class="pv"><iframe src="${x[0]}" title="${esc(x[2])} 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div><div class="tx"><small>${esc(x[1])}</small><b>${esc(x[2])}</b><span>${esc(x[3])}</span></div></a>`).join('')+'</div></section>').join('');
+const fit=()=>document.querySelectorAll('.pv').forEach(p=>{p.querySelector('iframe').style.transform=`scale(${p.clientWidth/1280})`});
+new ResizeObserver(fit).observe(document.getElementById('g'));fit();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 위험 후보</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+</head>
+<body data-page="risk" data-role="R">
+<div class="app"><main>
+<div class="bar"><span>[ risks ] · BT–0041 · 2025.02.17 주</span><span>공백 기준 2.23 일</span></div>
+<div class="hero"><div><h1>위험 후보</h1><span class="d">WATCH·HIGH 또는 정체 중 하나라도 해당 · 지원 후보로만 표시해요</span><div class="big" id="rc"></div><small id="rcNote">완료·휴강 여부는 알 수 없어요 · 이탈 예측이 아니에요</small></div>
+<div><div class="cap" style="margin-top:0"><span>band</span><span>stalled와 함께 고르면 둘 다 맞는 사람만</span></div>
+<div class="chips" role="group" aria-label="공백 구간" id="bd"><button data-b="" aria-pressed="true">전체</button><button data-b="HIGH" aria-pressed="false">HIGH</button><button data-b="WATCH" aria-pressed="false">WATCH</button><button data-b="NORMAL" aria-pressed="false">NORMAL</button></div>
+<div class="cap"><span>stalled</span><span></span></div>
+<div class="chips" role="group" aria-label="정체" id="st"><button data-s="" aria-pressed="true">상관없음</button><button data-s="1" aria-pressed="false">정체만</button></div>
+<div class="cap"><span>강좌</span><span></span></div>
+<div class="chips" role="group" aria-label="강좌" id="co"><button data-c="" aria-pressed="true">전체</button><button data-c="C-101" aria-pressed="false">C-101</button><button data-c="C-102" aria-pressed="false">C-102</button><button data-c="C-103" aria-pressed="false">C-103</button><button data-c="C-104" aria-pressed="false">C-104</button></div></div>
+</div>
+<div class="cap"><span>HIGH → WATCH → NORMAL · 공백 긴 순 · 사용자 키순</span><span id="cnt"></span></div>
+<div class="tw"><table><thead><tr><th>사용자 키</th><th>구간</th><th class="n">공백</th><th>마지막 활동</th><th>관측 강좌</th><th>정체</th><th></th></tr></thead><tbody id="rl"></tbody></table></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
+<p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const R=[],cs=['C-101','C-102','C-103','C-104'];
+for(let i=0;i<152;i++){
+  const g=[3,5,8,9,11,12,13,14,15,17,19,22,26,31][i%14]+(i%3);
+  const band=g>=14?'HIGH':g>=7?'WATCH':'NORMAL';
+  const c1=cs[i%4],c2=i%3===0?cs[(i+1)%4]:null;
+  R.push({k:`U-${String(1000+i*37%997).padStart(4,'0')}`,g,band,st:(i%5==0)||band=='NORMAL',cs:c2?[c1,c2]:[c1]});
+}
+const ord={HIGH:0,WATCH:1,NORMAL:2};R.sort((a,b)=>ord[a.band]-ord[b.band]||b.g-a.g||a.k.localeCompare(b.k));
+let fb='',fs='',fc='';
+const draw=()=>{
+  const L=R.filter(r=>(!fb||r.band==fb)&&(!fs||r.st)&&(!fc||r.cs.includes(fc)));
+  $('rc').innerHTML=`${L.length}<sup>명</sup>`;
+  $('rcNote').textContent=fb==='NORMAL'
+    ? 'NORMAL 구간은 위험 목록 조건상 정체(stalled=true)인 사람만 표시돼요'
+    : '완료·휴강 여부는 알 수 없어요 · 이탈 예측이 아니에요';
+  $('rl').innerHTML=L.slice(0,12).map(r=>{
+    const d=new Date(2025,1,23-r.g);
+    const cLabel=r.cs.length>1?`${r.cs[0]} 외 ${r.cs.length-1}`:r.cs[0];
+    return `<tr><td class="k">${r.k}</td><td><span class="tag ${r.band=='HIGH'?'ac':r.band=='WATCH'?'ink':''}">${r.band}</span></td><td class="n">${r.g}일</td><td>${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')}</td><td>${cLabel}</td><td>${r.st?'<span class="tag ol">정체</span>':'—'}</td><td><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="reports.html#new">코칭 초안</a></td></tr>`;
+  }).join('')||'<tr><td colspan="7" class="mu">조건에 맞는 사람이 없어요.</td></tr>';
+  $('cnt').textContent=`${L.length}명 중 ${Math.min(12,L.length)}명 표시`;
+};
+chips($('bd'),b=>{fb=b.dataset.b;draw()});chips($('st'),b=>{fs=b.dataset.s;draw()});chips($('co'),b=>{fc=b.dataset.c;draw()});draw();
+}
+</script>
+</body>
+</html>

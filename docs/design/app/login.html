@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 로그인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.lg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height:100vh}
+.l{padding:40px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line)}
+.l .w{font:300 clamp(80px,12vw,180px)/.8 "Inter Tight";letter-spacing:-.08em;color:var(--soft)}
+.l .w b{font-weight:300;color:var(--ink)}
+.l p{max-width:26em;font:300 20px/1.45 "Noto Sans KR";letter-spacing:-.04em;margin:0}
+.l .ft{display:flex;gap:24px;font-size:10px;color:var(--mute)}
+.r{padding:40px clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.r h1{margin-bottom:18px}
+.err{display:none;background:var(--ac);color:#fff;border-radius:2px;padding:12px 14px;font-size:12px;margin-top:6px}
+.err.on{display:block}
+.r .pill{margin-top:14px;width:100%}
+.r .hint{font-size:10px;color:var(--mute);margin-top:12px;line-height:1.8}
+@media(max-width:800px){.lg{grid-template-columns:minmax(0,1fr)}.l{border-right:0;border-bottom:1px solid var(--line);gap:30px}}
+</style>
+</head>
+<body>
+<div class="lg">
+<div class="l"><div class="bar" style="justify-content:flex-start;gap:24px"><span>// 000</span><span>[ login ]</span><span>v1.0</span></div>
+<div><div class="w"><b>Edu</b>Pulse</div><p style="margin-top:28px">매주 기관의 학습 공백을 찾고, 근거를 확인한 뒤 승인된 내용만 보냅니다.</p></div>
+<div class="ft"><span>기관 계정은 운영자가 등록해요</span><span>15분 뒤 다시 로그인</span></div></div>
+<form class="r" id="fm" novalidate>
+<h1>로그인</h1>
+<div class="f"><label for="id">이메일</label><input id="id" type="email" autocomplete="username" value="r1@example.test"></div>
+<div class="f"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password"></div>
+<div class="err" id="er" role="alert">이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.</div>
+<button class="pill ac" id="go"><span>로그인</span><small>Bearer JWT</small></button>
+<p class="hint">비밀번호 칸을 비운 채 눌러 실패 안내(401)와 반복 실패 제한(429 Retry-After)을 확인할 수 있어요.<br>보안을 위해 계정 존재 여부와 남은 시도 횟수는 따로 표시하지 않아요.</p>
+</form>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);let n=0;
+$('fm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('go').disabled)return;
+  if($('id').value&&$('id').validity.valid&&$('pw').value){location.href='dashboard.html';return}
+  n++;const message=$('er').textContent;$('er').classList.add('on');
+  if(n>=5){
+    $('er').textContent='요청이 너무 많아서 잠시 제한됐어요(429). 60초 뒤에 다시 시도해 주세요.';
+    $('go').disabled=true;
+    $('go').querySelector('small').textContent='Retry-After 60s';
+    setTimeout(()=>{
+      n=0;$('go').disabled=false;$('go').querySelector('small').textContent='Bearer JWT';
+      $('er').classList.remove('on');$('er').textContent=message;
+    },60000);
+  }
+});
+}
+</script>
+</body>
+</html>
