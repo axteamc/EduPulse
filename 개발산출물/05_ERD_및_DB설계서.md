@@ -75,9 +75,11 @@ erDiagram
         varchar event_id PK
         int row_no FK
         timestamptz event_time
+        varchar event_name
         varchar user_id
         varchar course_id
         varchar session_id
+        varchar device_type
         numeric progress_rate
         boolean eligible
     }
@@ -180,3 +182,21 @@ erDiagram
 5. 미접수 확정만 FAILED, 임대 만료·결과 유실은 UNKNOWN. 늦은 결과는 대사 증빙으로만 쓴다. 재시도는 기존 행을 재사용하고 전체 3회까지다. 제공자가 지원하면 동일 delivery ID를 중복 제거 키로 전달한다. 외부 1회 전달을 무조건 보장할 수 없다.
 
 **마이그레이션 시험** — 빈 DB 적용 후 동일 기관·배치 이벤트 ID 중복은 실패, 타 기관의 동일 문자열은 성공, 타 기관 creator 연결은 실패, 강좌 null인 동일 활성 슬롯 두 번째 INSERT는 실패해야 한다. 실패를 각각 SAVEPOINT로 격리한다. 실제 자료를 덮지 말고 별도 DB에서 검증한다.
+
+## 비효율 진단 명세 (FR-09~11, DDL 미반영)
+
+[요구사항 §7·§8](02_요구사항_정의서.md)을 위한 저장 명세다. [schema.sql](../contracts/schema.sql)은 고치지 않았다. D2에서 D가 마이그레이션과 회귀를 같은 변경에 넣어 계약으로 발행한다.
+
+**진단 결과 저장** — 진단 전용 테이블을 두지 않는다. 진단 화면은 조회 때마다 events에서 계산하고, 생성할 때 generations.facts에 동결한다. 기존 KPI와 같은 방식이다(쓰기 경계 1번). 계산은 기존 activity·courses·sessions 인덱스를 쓴다. 진단 계산이 NFR-03 성능 기준을 넘을 때만 성공 배치·주·metric_version 단위로 한 번 계산해 저장하는 별도 진단 테이블을 대안으로 검토한다. 성공 배치는 불변이라 저장값과 재계산값이 같아야 한다.
+
+**facts 내용** — facts는 jsonb라 열 변경이 없다. 결과물 종류, 동결한 진단 값, 템플릿 칸 값을 담는다. 강의 개선 리포트의 facts에는 학습자 키와 개인 사유를 넣지 않으며 서비스의 facts 형식 검사가 이를 거부한다. 강의 개선 리포트는 course_id null로 기관당 해당 주·수신처에 한 건만 두고 §7의 ① 후보 강의만 포함한다. §8의 소표본 수치는 동결 전에 제거한다. 카드는 위험 여부와 무관하게 주간 활동자 본인의 지표만 동결한다. ④는 저장하지 않는다.
+
+|대상|추가 안|구분|
+|---|---|---|
+|generations.kind|text NOT NULL, CHECK IN (ORG_SUMMARY, PERSONAL_COACHING, COURSE_IMPROVEMENT, LEARNING_CARD). 기존 행은 수신처 user_id가 null이면 ORG_SUMMARY, 값이 있으면 PERSONAL_COACHING으로 채운 뒤 NOT NULL을 건다|추가|
+|reports.kind|generations.kind와 같은 값. generations의 UNIQUE와 reports의 복합 FK에 kind를 넣어 리포트와 생성 요청의 종류가 어긋나지 않게 한다. 복제본은 원본 kind를 이어받는다|추가, **기존 FK·UNIQUE 변경**|
+|report_slot 유일 인덱스|(org_id, week_start, course_id, recipient_id, kind) NULLS NOT DISTINCT WHERE status<>'REJECTED'. kind를 넣지 않으면 같은 기관 수신처가 같은 주에 기관 요약과 강의 개선 리포트를 둘 다 받을 수 없다|**기존 구조 변경**|
+|recipients의 kind별 허용 채널 검사|ORG_SUMMARY·COURSE_IMPROVEMENT는 user_id null 수신처(EMAIL·SLACK), PERSONAL_COACHING·LEARNING_CARD는 user_id가 있는 EMAIL 수신처만. 기존 CHECK가 개인의 EMAIL 외 채널을 막지만 kind와 수신처는 다른 테이블이므로 서비스가 생성·복제·승인·큐 등록·발송 때 같은 트랜잭션에서 검사한다. LEARNING_CARD는 생성 시 targetUserId, 이후 동결한 facts.personal.userId와 같은 기관의 수신처 user_id가 일치해야 한다|recipients 구조 변경 없음(서비스 검사 추가)|
+|inbox 인덱스|검토 목록 kind 필터는 기존 inbox로 시작하고 측정 후 kind 포함 여부를 정한다|변경 없음|
+
+**마이그레이션 시험 추가 안** — 같은 기관·주·강좌·수신처에 kind가 다른 활성 리포트 두 건은 성공, 같은 kind의 두 번째는 실패한다. 기존 행은 두 테이블의 kind 열만 채우고 기존 facts·승인 지문은 보존한다. 기존 버전은 원래 형식으로 지문을 재검증하고 조회 응답에서만 kind와 빈 진단 목록을 보완한다. 승인본의 이행 전후 지문 검증 성공, 두 테이블의 kind 누락 0건, generations와 kind가 다른 reports INSERT는 실패해야 한다.

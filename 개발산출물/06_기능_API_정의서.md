@@ -44,6 +44,47 @@
 |GET /llm-calls|모델 호출|M|—|from, until, generationId?|200 CallPage|
 |GET /llm-usage|비용 합계|M|—|from, until|200 Usage|
 
+## 비효율 진단 명세 (FR-09~11, OpenAPI 미반영)
+
+[요구사항 §7·§8](02_요구사항_정의서.md)을 위한 호출 명세다. [openapi.yaml](../contracts/openapi.yaml)은 고치지 않았다. D2에서 D가 이전/새 예시와 소비자 시험을 같은 변경에 넣어 계약으로 발행한다.
+
+|메서드와 상대 경로|기능|역할|본문|쿼리|성공|
+|---|---|---|---|---|---|
+|GET /analytics/diagnostics|비효율 진단|RPM|—|batchId, weekStart, courseId?, code?|200 DiagnosticPage|
+
+- 성공 배치와 완전한 주만 허용한다(422 BATCH_NOT_READY, INCOMPLETE_WEEK). code 생략 시 아래 여섯 종류를 모두 조회한다. 같은 기관의 R·P와 기관을 명시한 M만 조회한다.
+- DiagnosticPage 항목은 code, scope, courseId, userId, metric, segment, windowStart, windowEnd, value, numerator, denominator, sampleSize, candidate, metricVersion이다. 적용되지 않는 키와 구간은 null이다. 창은 §7의 KST 시작 포함·끝 제외다. 비율의 분자·분모는 원수치이고 value는 백분율이다. 효율은 증가분과 시간으로 계산한다. 분모 0이면 value=null이다.
+- sampleSize는 강의별 분모 인원, 학습자별 유효 세션 수, ④ 전체 유효 세션 수, ⑥ 해당 구간 유효 세션 수다. candidate는 true·false·null이며 표본·시간 미달, 비교 불가, 미판정이면 null이다. 이때도 산출 가능한 값은 반환한다.
+
+|code|scope|metric과 응답 의미|
+|---|---|---|
+|① COURSE_STALL|COURSE|completionRate(누적), stallRate(14일) 두 행의 candidate는 각각 하위·상위 25% 여부다. 두 행에 §7의 OR 결과 courseCandidate를 함께 둔다|
+|② TIME_EFFICIENCY|LEARNER 누적, COURSE 주간|efficiency와 sessionMinutes. 60분 이상 중 하위 25% 여부|
+|③ CRAMMING|LEARNER 주간|concentration(하루 최대 세션 분 합/전체 분), activeDays, averageSessionMinutes, pattern(CRAMMING·STEADY·null). candidate는 각각 true·false·null이다. 주간 합계 60분 이상에서 몰아보기는 유효 세션 1건부터, 꾸준히는 2건부터 §7 활동일·집중도 조건을 적용한다|
+|④ LOGIN_ONLY|ORG 주간|loginOnlyRate, changePp(직전 주 대비 %p, 비교 불가 시 null). candidate는 항상 null이며 Facts에서 제외|
+|⑤ REPEAT_START|LEARNER_COURSE, COURSE 주간|개인은 startCount(value는 횟수, numerator·denominator는 null), progressGain과 반복 여부. 강의는 repeatRate와 candidate=null|
+|⑥ DEVICE_TIME|LEARNER 누적, ORG 주간|efficiency, segment={deviceType, timeBand}. KST 시작 시각 기준 MORNING [06,12), DAY [12,18), EVENING [18,24), DAWN [00,06). 3건 이상인 구간이 둘 이상이면 그중 §7 최고 한 행만 true, 나머지 적격 행은 false. 부적격 행 또는 비교 불가 시 null|
+
+courseId를 주면 기관 전체 순위를 계산한 뒤 해당 강좌의 COURSE·LEARNER_COURSE만 반환한다. 정렬은 code, scope, courseId, userId, metric, segment의 기기명·구간 시작 시각 오름차순이다. 강의 개선 리포트에는 ① courseCandidate=true인 강의의 ①·②·⑤만 §8의 소표본 수치를 제거한 뒤 동결한다.
+
+### 기존 계약 변경 (따로 표시)
+
+|대상|변경 안|호환성|
+|---|---|---|
+|Generate|kind 필수(ORG_SUMMARY, PERSONAL_COACHING, COURSE_IMPROVEMENT, LEARNING_CARD). 강의 개선은 courseId=null 필수, 카드는 targetUserId 필수(다른 종류는 생략)|수신처만으로 종류를 구분할 수 없다. additionalProperties:false인 현행 서버는 새 필드를, 새 서버는 kind 누락을 422 INVALID_INPUT으로 거부한다|
+|Report, ReportPage 항목|kind 추가|응답 스키마도 additionalProperties:false라 현행 스키마로 응답을 검증하는 소비자 시험과 클라이언트가 새 필드에서 실패한다. 생산자와 소비자를 같은 계약 SHA로 갱신한다|
+|Facts|kind, diagnostics(동결한 진단 값), 템플릿 칸 값 추가|위와 같다. personal은 PERSONAL_COACHING에서 기존 Risk, LEARNING_CARD에서 본인 userId만 담은 객체, 기관용은 null이다. COURSE_IMPROVEMENT의 diagnostics에는 학습자 키 필드 자체를 넣지 않는다. 기존 요약·코칭의 진단 목록은 비운다|
+|GET /reports|kind? 필터 추가|선택 쿼리라 기존 호출은 그대로다. 커서 서명에 kind를 포함하고 다른 kind로 재사용하면 422 INVALID_CURSOR|
+|Edit|형식 변화 없음|body의 템플릿 칸을 지우거나 바꾸거나 새로 만들거나 칸 밖에 숫자를 넣으면 422 INVALID_CONTENT|
+|오류|kind와 수신처 불일치|기관용에 개인 수신처, 개인용에 기관 수신처 또는 카드 targetUserId와 다른 소유자의 수신처면 422 INVALID_INPUT(field=recipientId). REPORT_EXISTS는 같은 kind 슬롯에서만 발생한다|
+|카드 생성 거부|서버가 소속 기관·수신처 버전·동의와 §4 주간 활동 여부를 검증한다. 비활동자는 422 INVALID_INPUT(field=targetUserId)|숫자 칸 전부 null이면 422 CARD_NO_DATA(추가 안). 사유를 기록하고 모델 호출·초안 생성 없이 종료한다|
+
+**POST /api/v1/orgs/O1/generations** (추가 안) — R이 기관 수신처로 강의 개선 리포트를 요청한다. 기관 전체 후보 강의 목록 한 건이다. 응답은 기존과 같은 202 Ticket이다.
+
+```json
+{"batchId":"10000000-0000-4000-8000-000000000001","weekStart":"2025-02-17","courseId":null,"recipientId":"20000000-0000-4000-8000-000000000001","recipientVersion":1,"kind":"COURSE_IMPROVEMENT"}
+```
+
 ## 주요 흐름
 
 ### 적재와 분석
@@ -55,7 +96,7 @@
 
 ### 생성과 검토
 
-- recipients의 userId 생략은 기관 수신처만, 지정은 일치하는 개인만 조회한다. available은 동의·활성·철회 여부로 판단한다. Generate의 courseId=null은 기관 전체 범위다. 개인 여부는 서버가 수신처에서 결정한다.
+- recipients의 userId 생략은 기관 수신처만, 지정은 일치하는 개인만 조회한다. available은 동의·활성·철회 여부로 판단한다. Generate의 courseId=null은 기관 전체 범위다. 현행 계약에서는 개인 여부를 서버가 수신처에서 결정한다. D2 반영 후에는 위 kind별 검사를 추가한다.
 - Ticket.id=generationId → Generation.reportId → Report 순으로 조회한다. Report.facts는 편집 불가이며 서버는 Edit.body만 반영한다. body는 공백 제외 내용이 있어야 한다. 검토 목록은 status=PENDING으로 조회한다.
 - 상태 전이 요청의 version은 **현재 Report.version**이다. DRAFT는 작성자, PENDING은 P만 편집한다. 제출·복제는 원작성자만 가능하다. 반려는 1~500자 사유가 필수다. 복제는 새 ID와 버전 1을 반환한다. 같은 반려본에 활성 후속본이 있으면 409다.
 
@@ -79,7 +120,7 @@
 |422|INVALID_INPUT, INVALID_CURSOR, INCOMPLETE_WEEK, BATCH_NOT_READY, INVALID_CONTENT. 필드 수정 또는 작업 완료 대기|
 |429 / 500|RATE_LIMITED / INTERNAL_ERROR. 요청 ID 기록, 처리 여부 확인 뒤 같은 키로 재개|
 
-## 요청·응답 예시
+## 요청·응답 예시 (현행 계약, D2 이전)
 
 **POST /api/v1/orgs/O1/generations** — R이 기관 수신처로 요청한다. 응답은 202 Ticket이다.
 
