@@ -33,7 +33,7 @@
 <div id="issWrap">
 <div class="codes" role="group" aria-label="진단 코드" id="cd"></div>
 <div class="tw" style="margin-top:8px"><table><thead><tr><th>행</th><th>코드</th><th>필드</th><th>설명</th></tr></thead><tbody id="is"></tbody></table></div>
-<div class="foot"><span>행 · 코드 · 필드 순 · 30행씩</span><button>더 보기</button></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
 </div>
 <div class="deny" id="issDeny" hidden role="status">승인자(P)는 품질 요약만 볼 수 있어요. 행별 진단 목록(<code>GET /batches/{id}/issues</code>)은 요청자(R)와 관리자(M)에게만 열려 있어요.</div>
 <p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
@@ -48,13 +48,13 @@ const draw=()=>{
   const canIss=role!=='P';
   $('issWrap').hidden=!canIss;
   $('issDeny').hidden=canIss;
-  if(!canIss)return;
+  if(!canIss){$('is').replaceChildren();$('cd').replaceChildren();return}
   $('cd').innerHTML=`<button data-c="" aria-pressed="${cur==''}">전체</button>`+K.map(k=>`<button data-c="${k[0]}" class="${k[2]=='w'?'wa':''}" aria-pressed="${cur==k[0]}">${k[0]} <b>${k[1].toLocaleString()}</b></button>`).join('');
   const rows=[];K.forEach((k,i)=>{if(cur&&cur!=k[0])return;for(let r=0;r<(cur?8:1);r++)rows.push([1200+i*3371+r*517,k[0],k[2]])});rows.sort((a,b)=>a[0]-b[0]);
   $('is').innerHTML=rows.map(r=>`<tr><td class="n" style="color:var(--mute);text-align:left">${r[0].toLocaleString()}</td><td><span class="tag ${r[2]=='w'?'ds':'ac'}">${r[1]}</span></td><td>${F[r[1]][0]}</td><td class="mu">${F[r[1]][1]}</td></tr>`).join('');
 };
 $('cd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.c;draw()}});
-chips($('rl'),b=>{role=b.dataset.r;draw()});
+chips($('rl'),b=>{role=b.dataset.r;renderNav(role);draw()});
 draw();
 }
 </script>

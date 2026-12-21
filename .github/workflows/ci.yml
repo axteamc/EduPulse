@@ -28,6 +28,10 @@ jobs:
           fetch-depth: 0
       - name: 검사기 자체 회귀
         run: python3 -m pip install --quiet "pytest>=8,<10" && python3 -m pytest tools/test_check.py -q -p no:cacheprovider
+      - name: 디자인 시안 Chrome 회귀
+        run: |
+          python3 -m pip install "playwright>=1.50,<2"
+          python3 -m pytest tools/test_design.py -q
       - name: 스키마 제약과 시드 재실행
         run: |
           docker compose up -d --wait db

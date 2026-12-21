@@ -31,7 +31,7 @@
 <div class="band" role="status"><div><small>// alert · 지원 후보</small><p id="al"></p></div><a href="risk.html">위험 후보 보기</a></div>
 <div class="cap"><span>강좌별 · E 이전에 관측된 강좌</span><span>강좌 ID순 · 원천 데이터에 강좌명 없음</span></div>
 <div class="tw"><table><thead><tr><th>강좌 ID</th><th class="n">활동</th><th>활동률</th><th class="n">세션 분</th><th class="n">진도율</th><th class="n">정체</th></tr></thead><tbody id="cs"></tbody></table></div>
-<div class="foot"><span>30건씩 · 다음 커서로 이어 보기</span><button>더 보기</button></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
 <p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
 </main></div>
 <script src="ep.js"></script>
@@ -47,9 +47,9 @@ $('k1').innerHTML=`${w[0]}<i>명</i>`;$('k2').innerHTML=`${w[1]}<i>명</i>`;$('k
 const [m,d]=wk.split('.').map(Number);const e=new Date(2025,m-1,d+6);
 $('rng').textContent=`2025.${wk} 월 – ${String(e.getMonth()+1).padStart(2,'0')}.${String(e.getDate()).padStart(2,'0')} 일 · 공백 기준 ${e.getMonth()+1}.${e.getDate()}`;
 const prev={'02.03':null,'02.10':33,'02.17':39}[wk];
-$('al').textContent=`14일 넘게 활동이 없는 사람이 ${w[8]}명이에요.`+(prev==null?' 지난주와 비교할 자료가 없어요.':` 지난주보다 ${w[8]-prev}명 늘었어요.`);
+$('al').textContent=`14일 이상 활동이 없는 사람이 ${w[8]}명이에요.`+(prev==null?' 지난주와 비교할 자료가 없어요.':` 지난주보다 ${w[8]-prev}명 늘었어요.`);
 const k=wk=='02.17'?1:wk=='02.10'?.94:.9;
-$('cs').innerHTML=C.map(c=>{const a=Math.round(c[1]*k),r=a/c[2]*100;return `<tr><td class="k">${c[0]}</td><td class="n">${a}</td><td><div class="rb"><i style="width:${r}%"></i></div></td><td class="n${c[3]==null?' na':''}">${fmt(c[3])}</td><td class="n">${fmt(c[4])}</td><td class="n">${c[5]}</td></tr>`}).join('')};
+pageRows(C,rows=>$('cs').innerHTML=rows.map(c=>{const a=Math.round(c[1]*k),r=a/c[2]*100;return `<tr><td class="k">${c[0]}</td><td class="n">${a}</td><td>${fmt(r)}%<div class="rb"><i style="width:${r}%"></i></div></td><td class="n${c[3]==null?' na':''}">${fmt(c[3])}</td><td class="n">${fmt(c[4])}</td><td class="n">${c[5]}</td></tr>`}).join(''))};
 $('wk').innerHTML=Object.keys(W).map(k=>`<button data-w="${k}" aria-pressed="${k==wk}">${k}${k=='02.17'?' · 최근':''}</button>`).join('');
 chips($('wk'),b=>{wk=b.dataset.w;draw()});draw();
 }

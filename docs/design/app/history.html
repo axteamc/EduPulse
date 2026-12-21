@@ -20,15 +20,15 @@ td .tr{font:400 10px "Inter Tight";color:var(--mute)}
 <div class="bar"><span id="orgBar">[ audit ] · 기관 O1</span><span>기록 시각 역순 · 같은 시각은 리포트, 버전 역순</span></div>
 <div class="hero"><div><h1>이력</h1><span class="d">모든 상태 변경, 편집, 발송, 대사가 남아요</span><div class="big" id="cn"></div><small id="cnn"></small></div>
 <div class="grid2"><div class="t ink"><small>이번 기간 발송 접수</small><b>9<i>건</i></b><em>SENT · /audit/summary</em></div><div class="t ac"><small>미대사 결과 불명</small><b>1<i>건</i></b><em>M 대사 필요</em></div><div class="t pale"><small>반려</small><b>3<i>건</i></b><em>사유 기록됨</em></div><div class="t pale"><small>재시도</small><b>2<i>건</i></b><em>3회 소진 0건</em></div></div></div>
-<div class="band"><div><small>// reconcile · M</small><p>RP–0204 발송 결과를 알 수 없어요. 제공자 이력과 대조해 접수 번호나 미접수 확인 번호를 남겨 주세요.</p></div><a href="report.html">대사하러 가기</a></div>
+<div class="band"><div><small>// reconcile · M</small><p>RP–0204 발송 결과를 알 수 없어요. 제공자 이력과 대조해 접수 번호나 미접수 확인 번호를 남겨 주세요.</p></div><a href="report.html?id=0204">대사하러 가기</a></div>
 <div class="fl">
-<div class="f"><label for="fr">from</label><input id="fr" value="2025-02-01"></div>
-<div class="f"><label for="ut">until (미포함 · 90일까지)</label><input id="ut" value="2025-03-01"></div>
+<div class="f"><label for="fr">from</label><input id="fr" type="date" required value="2025-02-01"></div>
+<div class="f"><label for="ut">until (미포함 · 90일까지)</label><input id="ut" type="date" required value="2025-03-01"></div>
 <div class="f"><label for="rp">리포트 ID (UUID 또는 코드)</label><input id="rp" placeholder="전체 · 예: RP–0218"></div>
 </div>
 <div class="cap"><span>기록</span><span id="rg"></span></div>
 <div class="tw"><table><thead><tr><th>시각 KST</th><th>리포트</th><th class="n">버전</th><th>행위자</th><th>변경</th><th>사유 · 추적</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div class="foot"><span>30건씩 · 다음 커서로 이어 보기</span><button>더 보기</button></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
 <p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
 </main></div>
 <script src="ep.js"></script>
@@ -37,14 +37,15 @@ td .tr{font:400 10px "Inter Tight";color:var(--mute)}
 const A=[['02.24 10:00','RP–0204',5,'worker','APPROVED → APPROVED','결과 불명 · UNKNOWN'],['02.24 09:58','RP–0204',4,'P','APPROVED → APPROVED','발송 접수 · QUEUED'],['02.24 09:40','RP–0211',5,'worker','APPROVED → SENT','제공자 접수'],['02.24 09:39','RP–0211',4,'P','APPROVED → APPROVED','발송 접수 · QUEUED'],['02.24 09:31','RP–0211',3,'P','PENDING → APPROVED','승인'],['02.21 17:12','RP–0209',3,'P','PENDING → REJECTED','표현이 단정적이라 고쳐 주세요'],['02.21 16:50','RP–0218',2,'R','DRAFT → PENDING','제출'],['02.21 16:41','RP–0218',1,'R','— → DRAFT','생성']];
 const draw=()=>{
   const q=$('rp').value.trim().toUpperCase();
-  const L=A.filter(a=>!q||a[1].toUpperCase().includes(q));
+  const within=periodFilter();
+  const L=A.filter(a=>within&&within(a[0])&&(!q||a[1].toUpperCase().includes(q)));
   $('cn').innerHTML=`${L.length}<sup>건</sup>`;
   $('cnn').textContent=q?`"${q}" 필터 결과`:'전체 리포트';
   $('rg').textContent=`[${$('fr').value}, ${$('ut').value})`;
   $('tb').innerHTML=L.map((a,i)=>`<tr><td class="mu">${a[0]}</td><td class="k">${a[1]}</td><td class="n">v${a[2]}</td><td><span class="tag ${a[3]=='worker'?'':'ink'}">${a[3]}</span></td><td>${a[4].replace('→','<span class="ar">→</span>')}</td><td>${a[5].includes('불명')?'<span class="tag ac">'+a[5]+'</span>':a[5]}<br><span class="tr">req ${(0x3f2a+i*911).toString(16)}…</span></td></tr>`).join('')||'<tr><td colspan="6" class="mu">조건에 맞는 기록이 없어요.</td></tr>';
+  if(!L.length)$('tb').innerHTML='<tr><td colspan="8" role="status">'+(within?'조건에 맞는 기록이 없어요.':'시작일과 종료일을 순서대로 입력해 주세요. 최대 90일이에요.')+'</td></tr>';
 };
 ['rp','fr','ut'].forEach(i=>$(i).addEventListener('input',draw));
-window.addEventListener('ep:orgchange',e=>{$('orgBar').textContent=`[ audit ] · 기관 ${e.detail.orgId}`});
 draw();
 }
 </script>

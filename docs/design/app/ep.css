@@ -83,3 +83,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}nav.side .me,nav.side .grp{display:none}nav.side .org{margin:0 0 8px;width:100%;flex-direction:row;align-items:center}nav.side .brand{margin-right:12px;width:100%}.hero{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.band{grid-template-columns:minmax(0,1fr)}.tw{overflow-x:auto}.tw table{min-width:560px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (pointer:coarse){.chips button,.btn,.seg button,.codes button,nav.side a{min-height:44px}}
+
+main,.grid2>*,.lay>*{min-width:0}
+main a:not(.rw){display:inline-flex;align-items:center;min-height:28px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){
+  body :is(button,input,select,a){min-height:44px!important}
+  nav.side .me a{display:inline-flex;align-items:center}
+}
+.modal .meta,.log,.conf{overflow-wrap:anywhere;white-space:pre-wrap}
+
+@media(max-width:520px){body[data-page=quality] .big{font-size:16vw}}

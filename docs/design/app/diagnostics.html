@@ -41,7 +41,7 @@
 </div>
 <div class="cap"><span>진단 상세 · code · scope · 대상 순</span><span id="cnt"></span></div>
 <div class="tw"><table><thead><tr><th>코드</th><th>단위</th><th>대상</th><th>지표 · 구간</th><th class="n">값</th><th>분자/분모 · 표본</th><th>후보 판정</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div class="foot"><span>30건씩 · 다음 커서로 이어 보기</span><button>더 보기</button></div>
+<div class="foot"><span>시연 자료를 모두 표시했어요</span><button disabled>더 보기</button></div>
 <p class="note">시안용 합성 데이터예요. ④ LOGIN_ONLY는 모든 결과물(Facts)에서 제외돼요.</p>
 </main></div>
 <script src="ep.js"></script>
@@ -72,7 +72,6 @@ const draw=()=>{
 };
 chips($('cd'),b=>{fc=b.dataset.c;draw()});
 chips($('co'),b=>{fk=b.dataset.k;draw()});
-window.addEventListener('ep:orgchange',e=>{$('candN').textContent=`${e.detail.orgId} 기관 데이터로 다시 조회했어요 · 원인을 단정하지 않고 확인 후보만 표시해요`});
 draw();
 }
 </script>

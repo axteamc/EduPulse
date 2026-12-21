@@ -43,12 +43,17 @@
 const $=id=>document.getElementById(id);let n=0;
 $('fm').addEventListener('submit',e=>{
   e.preventDefault();
-  if($('id').value.includes('@')&&$('pw').value){location.href='dashboard.html';return}
-  n++;$('er').classList.add('on');
+  if($('go').disabled)return;
+  if($('id').value&&$('id').validity.valid&&$('pw').value){location.href='dashboard.html';return}
+  n++;const message=$('er').textContent;$('er').classList.add('on');
   if(n>=5){
     $('er').textContent='요청이 너무 많아서 잠시 제한됐어요(429). 60초 뒤에 다시 시도해 주세요.';
     $('go').disabled=true;
     $('go').querySelector('small').textContent='Retry-After 60s';
+    setTimeout(()=>{
+      n=0;$('go').disabled=false;$('go').querySelector('small').textContent='Bearer JWT';
+      $('er').classList.remove('on');$('er').textContent=message;
+    },60000);
   }
 });
 }
