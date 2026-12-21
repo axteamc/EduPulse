@@ -1,0 +1,10 @@
+fastapi==0.121.3
+uvicorn==0.38.0
+SQLAlchemy==2.0.45
+psycopg[binary]==3.3.2
+PyJWT[crypto]==2.12.1
+argon2-cffi==25.1.0
+pytest==9.0.2
+httpx==0.28.1
+ruff==0.14.10
+mypy==1.19.1

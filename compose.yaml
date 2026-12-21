@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: edupulse_d0
+      POSTGRES_PASSWORD: local-owner-only
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./contracts/schema-check.sql:/docker-entrypoint-initdb.d/02-check.sql:ro
+      - ./server/db/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+      - ./server/db/access.sql:/docker-entrypoint-initdb.d/04-access.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -d edupulse_d0 -U postgres && PGPASSWORD=local-api-only psql -h 127.0.0.1 -U d0_api -d edupulse_d0 -Atc 'SELECT count(*) FROM accounts' | grep -qx 6"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  api:
+    build: ./server
+    environment:
+      D0_MODE: local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${D0_PORT:-18080}:8000"
+volumes:
+  data:
