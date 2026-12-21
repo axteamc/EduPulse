@@ -310,6 +310,13 @@ def missing_labels(step, names):
 
 def targets(mode):
     """(호스트에서 검사할 시험 경로, 컨테이너 pytest 대상)."""
+    contracts = "tests/contracts/d0_3"
+    if mode in ("all", "D0.3"):
+        for required in (suite_of("D0.3"), contracts):
+            if not (APP / required).is_dir() or not list(
+                (APP / required).rglob("test_*.py")
+            ):
+                raise Stop(CODE, f"D0.3 시험 폴더 없음 또는 비어 있음: {required}")
     if mode == "all":
         host = ["server", "tests"]
         return host, ["."]
@@ -324,6 +331,8 @@ def targets(mode):
     if not (APP / suite).exists():
         raise Stop(CODE, f"{mode} 시험 폴더 없음. 먼저 만든다: {suite}")
     inside = suite.removeprefix("server/")
+    if mode == "D0.3":
+        return [suite, contracts], [inside, contracts]
     return [suite], [inside]
 
 
@@ -336,8 +345,6 @@ def run_pytest(inside):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         cmd = [
-            "docker",
-            "compose",
             "run",
             "--rm",
             "--build",
@@ -347,6 +354,8 @@ def run_pytest(inside):
         if (APP / "tests").is_dir():
             cmd += ["-v", f"{APP / 'tests'}:/app/tests:ro"]
         cmd += [
+            "-v",
+            f"{APP / 'tools' / 'check.py'}:/checker/check.py:ro",
             "-v",
             f"{out}:/out",
             "api",
@@ -365,7 +374,22 @@ def run_pytest(inside):
             "ignore:The anyio.abc.BlockingPortal alias:DeprecationWarning",
             "--junitxml=/out/result.xml",
         ]
-        code = subprocess.run(cmd, cwd=APP).returncode
+        # A fresh Compose project isolates concurrent runs from local D0 data.
+        project = ["docker", "compose", "-p", "check" + os.urandom(8).hex()]
+        code = ENV
+        try:
+            code = subprocess.run(project + cmd, cwd=APP).returncode
+        finally:
+            if subprocess.run(project + ["down", "-v"], cwd=APP).returncode:
+                raise Stop(ENV, "격리 시험 DB 정리 실패: " + project[-1])
+            # compose run --rm leaves no API container for down --rmi to find.
+            if (
+                subprocess.run(
+                    ["docker", "image", "rm", project[-1] + "-api"], capture_output=True
+                ).returncode
+                and code == 0
+            ):
+                raise Stop(ENV, "격리 시험 이미지 정리 실패: " + project[-1])
         xml = out / "result.xml"
         if not xml.is_file():
             raise Stop(

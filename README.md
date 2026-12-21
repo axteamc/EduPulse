@@ -10,7 +10,7 @@ Docker Compose v2 또는 v5에서 저장소 루트에서 실행한다. 로컬 �
 docker compose up -d --build --wait
 docker compose logs db
 python tools/check.py all
-docker compose run --rm api sh -ec 'ruff check . && ruff format --check . && mypy main.py core.py'
+docker compose run --rm api sh -ec 'ruff check . && ruff format --check . && mypy main.py core'
 docker compose down
 ```
 
