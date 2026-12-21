@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 비효율 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+</head>
+<body data-page="diagnostics" data-role="M">
+<div class="app"><main>
+<div class="bar"><span>[ diagnostics ] · FR-09 · BT–0041 · 2025.02.17 주</span><span>성공 배치 · 완전한 주만 허용 · metricVersion v1.0</span></div>
+<div class="hero">
+<div><h1>비효율 진단</h1><span class="d">확인 후보를 찾는 지표예요 · 학습량·원인·이탈을 단정하지 않아요</span>
+<div class="big" id="cand"></div><small id="candN">표본 미달·비교 불가 항목은 계산값과 표본을 보여 주고 미판정(null)으로 표시해요</small></div>
+<div class="grid2">
+<div class="t ac"><small>① 살펴볼 강의</small><b>2<i>개</i></b><em>완주율 하위 25% 또는 멈춤 상위 25%</em></div>
+<div class="t"><small>② 효율 하위 후보</small><b>14<i>명</i></b><em>누적 60분 이상 중 하위 25%</em></div>
+<div class="t pale"><small>④ 로그인만 한 비율</small><b>18.42<i>%</i></b><em>직전 주 대비 +2.15%p · 결과물 제외</em></div>
+<div class="t ink"><small>⑥ 최고 효율 구간</small><b>38.18<i>%p/h</i></b><em>PC · EVENING [18,24) · 3건+ 비교</em></div>
+</div></div>
+<div class="cap"><span>진단 코드 필터</span><span>courseId 지정 시 기관 전체 순위 계산 후 해당 강좌만 반환</span></div>
+<div class="chips" role="group" aria-label="진단 코드" id="cd">
+<button data-c="" aria-pressed="true">전체 (①~⑥)</button>
+<button data-c="COURSE_STALL" aria-pressed="false">① COURSE_STALL</button>
+<button data-c="TIME_EFFICIENCY" aria-pressed="false">② TIME_EFFICIENCY</button>
+<button data-c="CRAMMING" aria-pressed="false">③ CRAMMING</button>
+<button data-c="LOGIN_ONLY" aria-pressed="false">④ LOGIN_ONLY</button>
+<button data-c="REPEAT_START" aria-pressed="false">⑤ REPEAT_START</button>
+<button data-c="DEVICE_TIME" aria-pressed="false">⑥ DEVICE_TIME</button>
+</div>
+<div class="cap"><span>강좌 필터</span><span></span></div>
+<div class="chips" role="group" aria-label="강좌" id="co">
+<button data-k="" aria-pressed="true">기관 전체</button>
+<button data-k="C-101" aria-pressed="false">C-101</button>
+<button data-k="C-102" aria-pressed="false">C-102</button>
+<button data-k="C-103" aria-pressed="false">C-103</button>
+<button data-k="C-104" aria-pressed="false">C-104</button>
+</div>
+<div class="cap"><span>진단 상세 · code · scope · 대상 순</span><span id="cnt"></span></div>
+<div class="tw"><table><thead><tr><th>코드</th><th>단위</th><th>대상</th><th>지표 · 구간</th><th class="n">값</th><th>분자/분모 · 표본</th><th>후보 판정</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="foot"><span>30건씩 · 다음 커서로 이어 보기</span><button>더 보기</button></div>
+<p class="note">시안용 합성 데이터예요. ④ LOGIN_ONLY는 모든 결과물(Facts)에서 제외돼요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const D=[
+  {code:'COURSE_STALL',scope:'COURSE',course:'C-103',user:null,metric:'completionRate (누적)',val:'21.43%',sub:'15 ÷ 70 · 표본 70명',cand:true},
+  {code:'COURSE_STALL',scope:'COURSE',course:'C-103',user:null,metric:'stallRate (14일)',val:'31.25%',sub:'10 ÷ 32 · 표본 32명',cand:true},
+  {code:'COURSE_STALL',scope:'COURSE',course:'C-104',user:null,metric:'completionRate (누적)',val:'25.00%',sub:'1 ÷ 4 · 표본 4명',cand:null},
+  {code:'TIME_EFFICIENCY',scope:'COURSE',course:'C-103',user:null,metric:'efficiency (주간)',val:'17.42%p/h',sub:'증가 45 ÷ 155분 · 18명',cand:true},
+  {code:'TIME_EFFICIENCY',scope:'LEARNER',course:null,user:'U-1043',metric:'efficiency (누적)',val:'4.80%p/h',sub:'증가 12 ÷ 150분 · 4세션',cand:true},
+  {code:'CRAMMING',scope:'LEARNER',course:null,user:'U-1088',metric:'CRAMMING · 집중도',val:'83.33%',sub:'활동 1일 · 평균 72.00분 · 2세션',cand:true},
+  {code:'CRAMMING',scope:'LEARNER',course:null,user:'U-1012',metric:'STEADY · 집중도',val:'36.00%',sub:'활동 4일 · 평균 25.00분 · 4세션',cand:false},
+  {code:'LOGIN_ONLY',scope:'ORG',course:null,user:null,metric:'loginOnlyRate (+2.15%p)',val:'18.42%',sub:'236 ÷ 1,281 유효 세션',cand:null},
+  {code:'REPEAT_START',scope:'LEARNER_COURSE',course:'C-101',user:'U-1043',metric:'startCount (증가 0)',val:'4회',sub:'유효 세션 3건',cand:true},
+  {code:'REPEAT_START',scope:'COURSE',course:'C-101',user:null,metric:'repeatRate (주간)',val:'12.50%',sub:'5 ÷ 40 시작자',cand:null},
+  {code:'DEVICE_TIME',scope:'ORG',course:null,user:null,metric:'PC · EVENING [18,24)',val:'38.18%p/h',sub:'유효 세션 142건',cand:true},
+  {code:'DEVICE_TIME',scope:'ORG',course:null,user:null,metric:'MOBILE · DAWN [00,06)',val:'11.20%p/h',sub:'유효 세션 2건 (3건 미만)',cand:null}
+];
+let fc='',fk='';
+const badge=c=>c===true?'<span class="tag ac">후보 true</span>':c===false?'<span class="tag">정상 false</span>':'<span class="tag ds">미판정 null</span>';
+const draw=()=>{
+  const L=D.filter(d=>(!fc||d.code===fc)&&(!fk||d.course===fk));
+  const hit=L.filter(d=>d.cand===true).length;
+  $('cand').innerHTML=`${hit}<sup>건</sup>`;
+  $('cnt').textContent=`조건 일치 ${L.length}건 · 후보 ${hit}건`;
+  $('tb').innerHTML=L.map(d=>`<tr><td class="k">${d.code}</td><td><span class="tag">${d.scope}</span></td><td class="k">${[d.course,d.user].filter(Boolean).join(' · ')||'기관 전체'}</td><td>${d.metric}</td><td class="n" style="font-size:16px">${d.val}</td><td class="mu">${d.sub}</td><td>${badge(d.cand)}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">조건에 맞는 진단 항목이 없어요.</td></tr>';
+};
+chips($('cd'),b=>{fc=b.dataset.c;draw()});
+chips($('co'),b=>{fk=b.dataset.k;draw()});
+window.addEventListener('ep:orgchange',e=>{$('candN').textContent=`${e.detail.orgId} 기관 데이터로 다시 조회했어요 · 원인을 단정하지 않고 확인 후보만 표시해요`});
+draw();
+}
+</script>
+</body>
+</html>

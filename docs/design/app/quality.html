@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 품질과 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.codes{display:flex;flex-wrap:wrap;gap:2px}
+.codes button{height:28px;padding:0 9px;border:1px solid var(--line);background:#fff;border-radius:2px;font-size:10px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.codes button b{font:500 11px "Inter Tight";color:var(--ink)}
+.codes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#ccc}.codes button[aria-pressed=true] b{color:#fff}
+.codes button.wa{border-style:dashed}
+.sumrow{display:flex;height:10px;gap:2px;margin-top:10px}.sumrow i{display:block;height:100%}
+.deny{border:1px solid var(--line);border-radius:2px;background:var(--tile);padding:16px;font-size:12px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body data-page="quality" data-role="R">
+<div class="app"><main>
+<div class="bar"><span>[ quality ] · BT–0041 · 성공</span><div class="chips" role="group" aria-label="보는 역할 시연" id="rl"><button data-r="R" aria-pressed="true">R 요청자</button><button data-r="P" aria-pressed="false">P 승인자 (행별 진단 제한)</button><button data-r="M" aria-pressed="false">M 관리자</button></div></div>
+<div class="hero"><div><h1>품질 요약</h1><span class="d">행마다 처분은 하나 · 합은 입력 행 수와 같아요</span><div class="big">102,000<sup>rows</sup></div><small>97,418 + 1,871 + 2,711 = 102,000 · 맞아요</small></div>
+<div class="grid2">
+<div class="t ink"><small>채택 ACCEPTED</small><b>97,418</b><em>분석에 쓰여요</em></div>
+<div class="t pale"><small>중복 DUPLICATE</small><b>1,871</b><em>같은 ID, 같은 내용 · 첫 행만 남김</em></div>
+<div class="t ac"><small>격리 QUARANTINED</small><b>2,711</b><em>원문은 보여 주지 않아요</em></div>
+<div class="t pale"><small>복구 · 분석 제외</small><b>1,206<i>/ 1,102</i></b><em>채택 행 중 겹칠 수 있어요</em></div>
+</div></div>
+<div class="sumrow" aria-hidden="true"><i style="flex:97418;background:var(--ink)"></i><i style="flex:1871;background:var(--soft)"></i><i style="flex:2711;background:var(--ac)"></i></div>
+<div class="cap"><span>행별 진단 · 코드별 고유 행 수 (RM 전용)</span><span>점선은 경고예요 · 처분과 겹칠 수 있어요</span></div>
+<div id="issWrap">
+<div class="codes" role="group" aria-label="진단 코드" id="cd"></div>
+<div class="tw" style="margin-top:8px"><table><thead><tr><th>행</th><th>코드</th><th>필드</th><th>설명</th></tr></thead><tbody id="is"></tbody></table></div>
+<div class="foot"><span>행 · 코드 · 필드 순 · 30행씩</span><button>더 보기</button></div>
+</div>
+<div class="deny" id="issDeny" hidden role="status">승인자(P)는 품질 요약만 볼 수 있어요. 행별 진단 목록(<code>GET /batches/{id}/issues</code>)은 요청자(R)와 관리자(M)에게만 열려 있어요.</div>
+<p class="note">시안용 합성 데이터예요. 실제 기관·사용자와 관계없어요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const K=[['INVALID_FIELD',2048,'q'],['OUT_OF_WINDOW',12,'q'],['DUPLICATE_CONFLICT',129,'q'],['AMBIGUOUS_ID',318,'q'],['UNKNOWN_EVENT',204,'q'],['TIME_SKEW',1102,'w'],['INVALID_SESSION',677,'w'],['PROGRESS_DROP',410,'w'],['RECOVERED',1206,'w']];
+const F={INVALID_FIELD:['progress_rate','진도 이벤트에 진도가 없어요'],OUT_OF_WINDOW:['event_time','수집 기간 밖이에요'],DUPLICATE_CONFLICT:['event_id','같은 ID인데 내용이 달라 모두 격리했어요'],AMBIGUOUS_ID:['user_id','세션 안에서 사용자가 하나로 정해지지 않아요'],UNKNOWN_EVENT:['event_name','사전에 없는 이벤트예요'],TIME_SKEW:['event_time','세션 경계 밖 활동이라 분석에서 빼요'],INVALID_SESSION:['session_id','경계가 맞지 않아 체류 계산에서 빼요'],PROGRESS_DROP:['progress_rate','진도가 줄었어요 · 경고만'],RECOVERED:['org_id','같은 세션을 근거로 채웠어요']};
+let cur='',role='R';
+const draw=()=>{
+  const canIss=role!=='P';
+  $('issWrap').hidden=!canIss;
+  $('issDeny').hidden=canIss;
+  if(!canIss)return;
+  $('cd').innerHTML=`<button data-c="" aria-pressed="${cur==''}">전체</button>`+K.map(k=>`<button data-c="${k[0]}" class="${k[2]=='w'?'wa':''}" aria-pressed="${cur==k[0]}">${k[0]} <b>${k[1].toLocaleString()}</b></button>`).join('');
+  const rows=[];K.forEach((k,i)=>{if(cur&&cur!=k[0])return;for(let r=0;r<(cur?8:1);r++)rows.push([1200+i*3371+r*517,k[0],k[2]])});rows.sort((a,b)=>a[0]-b[0]);
+  $('is').innerHTML=rows.map(r=>`<tr><td class="n" style="color:var(--mute);text-align:left">${r[0].toLocaleString()}</td><td><span class="tag ${r[2]=='w'?'ds':'ac'}">${r[1]}</span></td><td>${F[r[1]][0]}</td><td class="mu">${F[r[1]][1]}</td></tr>`).join('');
+};
+$('cd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.c;draw()}});
+chips($('rl'),b=>{role=b.dataset.r;draw()});
+draw();
+}
+</script>
+</body>
+</html>

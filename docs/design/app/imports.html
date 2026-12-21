@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPulse · 적재</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ep.css">
+<style>
+.up{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px;margin-top:26px}
+.drop{border:1px dashed var(--pale);border-radius:2px;min-height:200px;display:grid;place-items:center;text-align:center;background:var(--tile);padding:16px}
+.drop b{display:block;font:500 16px "Noto Sans KR";letter-spacing:-.03em;margin-bottom:6px}
+.drop small{font-size:10px;color:var(--mute);line-height:1.8}
+.drop.has{border-style:solid;border-color:var(--ink);background:#fff}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+.form .w2{grid-column:span 2}
+.seg{display:flex;gap:2px}.seg button{flex:1;height:32px;border:1px solid var(--line);background:#fff;border-radius:2px;font-size:11px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.form .pill{grid-column:span 2;width:100%}
+.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.jobs .t{min-height:150px}
+.jobs .t b{font-size:52px;color:var(--soft)}
+.jobs .t.run{border-color:var(--ac)}.jobs .t.run b{color:var(--ac)}
+.jobs .t.ok b{color:var(--ink)}
+.jobs .t strong{font:500 12px "Noto Sans KR"}
+.steps{display:flex;gap:3px;margin-top:6px}.steps i{flex:1;height:3px;background:var(--line)}.steps i.d{background:var(--ink)}.steps i.r{background:var(--ac)}
+.jobs a{color:inherit}
+@media(max-width:900px){.up{grid-template-columns:minmax(0,1fr)}.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body data-page="imports" data-role="R">
+<div class="app"><main>
+<div class="bar"><span>[ imports ] · 기관별 전체 기간 스냅샷 한 파일</span><span>CSV · UTF-8 · 50 MiB · 20만 행까지</span></div>
+<h1 style="margin-top:26px">로그 적재</h1><span class="d">같은 파일·기간·단위면 새로 돌리지 않고 기존 배치를 그대로 보여 줘요</span>
+<div class="up">
+<button class="drop" id="dr"><div><b id="fn">CSV 파일을 여기에 놓거나 골라 주세요</b><small id="fd">헤더 9개 · 순서 무관<br>event_id · user_id · org_id · course_id · session_id<br>event_name · event_time · progress_rate · device_type</small></div></button>
+<div class="form">
+<div class="f"><label for="fr">수집 시작</label><input id="fr" value="2025-01-01"></div>
+<div class="f"><label for="un">수집 끝 (이 날짜는 빼요)</label><input id="un" value="2025-03-01"></div>
+<div class="f w2"><span id="ul">진도 단위 · 자동으로 추정하지 않아요</span><div class="seg" role="group" aria-labelledby="ul" id="unit"><button aria-pressed="true">PERCENT 0–100</button><button aria-pressed="false">FRACTION 0–1</button></div></div>
+<button class="pill ac" id="go" disabled><span>적재 시작</span><small>파일을 먼저 골라 주세요</small></button>
+</div></div>
+<div class="cap"><span>배치 · 최근 시작 순 (QUEUED → RUNNING → SUCCEEDED/FAILED)</span><span id="pl">진행 중인 작업은 2초마다 확인해요</span></div>
+<div class="chips" role="group" aria-label="배치 상태" id="stf" style="margin-bottom:8px">
+<button data-s="" aria-pressed="true">전체</button>
+<button data-s="QUEUED" aria-pressed="false">QUEUED</button>
+<button data-s="RUNNING" aria-pressed="false">RUNNING</button>
+<button data-s="SUCCEEDED" aria-pressed="false">SUCCEEDED</button>
+<button data-s="FAILED" aria-pressed="false">FAILED</button>
+</div>
+<div class="jobs" id="jobs"></div>
+<div class="foot"><span>30건씩 · 다음 커서로 이어 보기</span><button>더 보기</button></div>
+<p class="note">시안용 합성 데이터예요. 파일 칸을 누르면 예시 파일이 골라져요.</p>
+</main></div>
+<script src="ep.js"></script>
+<script>
+{
+const J=[
+  {id:'BT–0041',st:'SUCCEEDED',n:'102,000',m:'o1_events_2025q1.csv · 2.28까지',s:3},
+  {id:'BT–0040',st:'FAILED',n:'0',m:'ORG_MISMATCH · 다른 기관 값이 있어요',s:3},
+  {id:'BT–0039',st:'SUCCEEDED',n:'100,000',m:'o1_clean_2025q1.csv · 대조용',s:3}
+];
+const lab={QUEUED:'대기',RUNNING:'정제 중',SUCCEEDED:'성공',FAILED:'실패'};
+let sf='';
+const draw=()=>{
+  const L=J.filter(j=>!sf||j.st===sf);
+  $('jobs').innerHTML=L.map(j=>`<div class="t ${j.st=='RUNNING'||j.st=='QUEUED'?'run':j.st=='SUCCEEDED'?'ok':''}"><small>${j.id} · ${lab[j.st]} ${j.st}</small><b>${j.n}<i>rows</i></b><div><strong>${j.st=='SUCCEEDED'?`<a href="quality.html">${j.m} · 품질 보기</a>`:j.m}</strong><div class="steps" aria-hidden="true">${[0,1,2].map(k=>`<i class="${k<j.s?'d':k==j.s?'r':''}"></i>`).join('')}</div></div></div>`).join('')||'<p class="d">이 상태의 배치가 없어요.</p>';
+};
+draw();
+chips($('unit'),()=>{});
+chips($('stf'),b=>{sf=b.dataset.s;draw()});
+$('dr').addEventListener('click',()=>{$('dr').classList.add('has');$('fn').textContent='o1_events_2025q1.csv';$('fd').innerHTML='48.2 MiB · 102,000행 추정<br>바꾸려면 다시 눌러 주세요';$('go').disabled=false;$('go').querySelector('small').textContent='202 ticket'});
+$('go').addEventListener('click',()=>{
+  const j={id:'BT–0042',st:'QUEUED',n:'—',m:'대기 중 · QUEUED',s:0};
+  J.unshift(j);draw();$('go').disabled=true;
+  const seq=[['RUNNING','—','정제·검증 중 · RUNNING',1],['SUCCEEDED','102,000','o1_events_2025q1.csv · 방금 끝났어요',3]];
+  let k=0;
+  const t=setInterval(()=>{
+    const s=seq[k++];Object.assign(j,{st:s[0],n:s[1],m:s[2],s:s[3]});draw();
+    $('pl').textContent=k<seq.length?`2초마다 확인 · ${k*2}초째`:'끝났어요 · 자동 확인을 멈췄어요';
+    if(k>=seq.length)clearInterval(t);
+  },reduce?300:1400);
+});
+}
+</script>
+</body>
+</html>

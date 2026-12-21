@@ -1,0 +1,85 @@
+:root{color-scheme:light;--bg:#fff;--tile:#f6f6f4;--line:#e6e6e3;--ink:#111;--mute:#6b6b66;--soft:#8e8e8a;--pale:#c6c6c2;--ac:#001c91;--ac2:#e9ecf7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 12px/1.5 "Inter Tight","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+nav.side{border-right:1px solid var(--line);padding:22px 18px;display:flex;flex-direction:column;gap:2px}
+nav.side .brand{font:600 15px "Inter Tight";letter-spacing:-.02em}
+nav.side .org{font-size:10px;color:var(--mute);margin:2px 0 22px;display:flex;flex-direction:column;gap:6px}
+nav.side .org select{height:28px;border:1px solid var(--line);border-radius:2px;background:var(--tile);padding:0 6px;font-size:11px;color:var(--ink)}
+nav.side .org .org-msg{font-size:10px;color:var(--ac);min-height:14px}
+nav.side a{display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 8px;border-radius:2px;color:var(--ink);text-decoration:none}
+nav.side a small{font-size:10px;color:var(--mute)}
+nav.side a[aria-current=page]{background:var(--ink);color:#fff}nav.side a[aria-current=page] small{color:#aaa}
+nav.side a.m{color:var(--mute)}
+nav.side .grp{font-size:10px;color:var(--mute);margin:14px 8px 4px}
+nav.side .me{margin-top:auto;font-size:10px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;line-height:1.7}
+nav.side .me a{display:inline;height:auto;padding:0;color:var(--mute);text-decoration:underline}
+main{padding:22px clamp(16px,3vw,40px) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:10px;color:var(--mute)}
+.chips{display:flex;gap:2px;flex-wrap:wrap}
+.chips button{height:28px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:2px;font-size:11px;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;margin-top:26px}
+h1{font:500 32px/1.1 "Noto Sans KR";letter-spacing:-.05em;margin:0 0 6px}
+.d{font-size:11px;color:var(--mute)}
+.big{font:300 clamp(110px,14vw,190px)/.8 "Inter Tight";letter-spacing:-.08em;font-variant-numeric:tabular-nums;margin-top:18px}
+.big sup{font-size:.28em;vertical-align:top;color:var(--mute);margin-left:6px;letter-spacing:0}
+.big+small{display:block;font-size:11px;color:var(--mute);margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.t{position:relative;background:var(--tile);border:1px solid var(--line);border-radius:2px;padding:8px 10px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.t::after{content:"+";position:absolute;top:5px;right:8px;color:var(--pale)}
+.t small{font-size:10px;color:var(--mute)}
+.t b{font:300 46px/.9 "Inter Tight";letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.t b i{font-style:normal;font-size:.26em;color:var(--mute);letter-spacing:0;margin-left:3px}
+.t em{font-style:normal;font-size:10px;color:var(--mute)}
+.t.pale b{color:var(--soft)}
+.t.ink b{color:var(--ink)}
+.t.ac{background:var(--ac);border-color:var(--ac);color:#fff}.t.ac small,.t.ac em,.t.ac b i{color:#ffffffbb}.t.ac b{color:#fff}.t.ac::after{color:#ffffff77}
+.t.lock::after{content:"lock";font-size:9px}
+.cap{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--mute);margin:34px 0 8px}
+.band{margin-top:4px;background:var(--ac);color:#fff;border-radius:2px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px}
+.band p{margin:0;font:300 22px/1.35 "Noto Sans KR";letter-spacing:-.04em}
+.band small{display:block;font-size:10px;opacity:.8;margin-bottom:6px}
+.band button,.band a{height:44px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:500 13px "Noto Sans KR";display:inline-flex;align-items:center;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font:400 10px "Inter Tight";color:var(--mute);text-align:left;padding:0 8px 6px;border-bottom:1px solid var(--ink)}
+td{padding:0 8px;height:44px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n{font:300 22px "Inter Tight";letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+td.k{font:500 12px "Inter Tight"}
+td.mu{color:var(--mute);font-size:11px}
+.na{color:var(--mute)!important;font-size:12px!important}
+.rb{height:3px;background:var(--line);position:relative;min-width:80px}
+.rb i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 7px;border:1px solid var(--line);border-radius:2px;font-size:10px;white-space:nowrap}
+.tag.ac{background:var(--ac);border-color:var(--ac);color:#fff}
+.tag.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.tag.ol{border-color:var(--ink)}
+.tag.ds{border-style:dashed;color:var(--mute)}
+.btn{height:32px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;background:#fff;font-size:11px}
+.btn:disabled{opacity:.38;cursor:default}
+.pill{height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:500 14px "Noto Sans KR";display:inline-flex;justify-content:space-between;align-items:center;gap:20px}
+.pill small{font:400 10px "Inter Tight";color:#aaa}
+.pill.ac{background:var(--ac)}.pill.ac small{color:#ffffffaa}
+.pill:disabled{opacity:.4;cursor:default}
+.f{background:var(--tile);border:1px solid var(--line);border-radius:2px;padding:7px 10px;display:flex;flex-direction:column;gap:6px}
+.f label,.f>span{font-size:10px;color:var(--mute)}
+.f input,.f select{border:0;border-bottom:1px solid var(--ink);background:none;height:32px;font:300 20px "Inter Tight";letter-spacing:-.03em;padding:0;border-radius:0}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;color:var(--mute)}
+.foot button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:#fff;font-size:11px}
+.note{font-size:10px;color:var(--mute);margin-top:30px}
+.sr{position:absolute;left:-9999px}
+.modal-bg{position:fixed;inset:0;background:rgba(17,17,17,.45);display:none;place-items:center;padding:16px;z-index:50}
+.modal-bg.on{display:grid}
+.modal{background:var(--bg);border:1px solid var(--ink);border-radius:2px;max-width:440px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font:500 18px/1.2 "Noto Sans KR";letter-spacing:-.04em;margin:0}
+.modal .meta{background:var(--tile);border:1px solid var(--line);border-radius:2px;padding:10px;font-size:11px;color:var(--ink);line-height:1.7}
+.modal .btns{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav.side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}nav.side .me,nav.side .grp{display:none}nav.side .org{margin:0 0 8px;width:100%;flex-direction:row;align-items:center}nav.side .brand{margin-right:12px;width:100%}.hero{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.band{grid-template-columns:minmax(0,1fr)}.tw{overflow-x:auto}.tw table{min-width:560px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (pointer:coarse){.chips button,.btn,.seg button,.codes button,nav.side a{min-height:44px}}
