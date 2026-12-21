@@ -4,7 +4,7 @@
 /.github/              @Hunseokc
 /compose.yaml          @Hunseokc
 /contracts/            @Hunseokc
-/server/core.py        @Hunseokc
+/server/core/          @Hunseokc
 /server/main.py        @Hunseokc
 /server/Dockerfile     @Hunseokc
 /server/.dockerignore  @Hunseokc

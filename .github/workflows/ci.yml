@@ -17,7 +17,7 @@ jobs:
       - run: >-
           docker compose run --rm --no-deps
           -v "$PWD/tests:/app/tests:ro" -v "$PWD/tools:/app/tools:ro" api
-          sh -ec 'ruff check . && ruff format --check . && mypy main.py core.py'
+          sh -ec 'ruff check . && ruff format --check . && mypy main.py core'
 
   check:
     runs-on: ubuntu-latest
@@ -34,14 +34,34 @@ jobs:
           docker compose logs db | grep -F 'EduPulse constraints passed'
           docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d edupulse_d0 -f /docker-entrypoint-initdb.d/03-seed.sql
       - name: 무상태 검사와 전체 회귀
-        run: python3 tools/check.py all
+        run: |
+          python3 tools/check.py D0.3
+          if [[ "$GITHUB_HEAD_REF" =~ ^codex/([a-d]([0-9]\.[0-9]|q[123]))$ && "$GITHUB_HEAD_REF" != codex/d0.3 ]]; then
+            python3 tools/check.py "${BASH_REMATCH[1]}"
+          fi
+          python3 tools/check.py all
       - if: failure()
         run: docker compose logs db
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [a, b, c]
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          docker compose run --rm --build --no-deps
+          -v "$PWD/tests:/app/tests:ro" api python -m pytest
+          tests/contracts/d0_3/test_ports.py::test_t3_${{ matrix.role }}
+          --import-mode=importlib -q -p no:cacheprovider
 
   result:
     name: CI ok
     runs-on: ubuntu-latest
-    needs: [static, check]
+    needs: [static, check, contracts]
     if: always()
     steps:
-      - run: test "${{ needs.static.result }}" = success && test "${{ needs.check.result }}" = success
+      - run: test "${{ needs.static.result }}" = success && test "${{ needs.check.result }}" = success && test "${{ needs.contracts.result }}" = success
