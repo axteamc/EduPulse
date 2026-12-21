@@ -1,0 +1,13 @@
+# 검사기·CI·공통 기반은 D가 검토한다. 주니어 PR이 이 경로를 바꾸면 D 리뷰가 요청된다.
+/tools/check.py        @Hunseokc
+/tools/test_check.py   @Hunseokc
+/.github/              @Hunseokc
+/compose.yaml          @Hunseokc
+/contracts/            @Hunseokc
+/server/core.py        @Hunseokc
+/server/main.py        @Hunseokc
+/server/Dockerfile     @Hunseokc
+/server/.dockerignore  @Hunseokc
+/server/requirements.* @Hunseokc
+/server/db/            @Hunseokc
+/setup.py              @Hunseokc
