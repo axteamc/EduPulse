@@ -12,7 +12,8 @@ import tempfile
 
 HERE = Path(__file__).resolve()
 TEAM = "axteamc/final_team"
-CODE = "axteamc/finalproject"
+CODE = "axteamc/EduPulse"
+OLD_CODE = "axteamc/finalproject"
 DEFAULT = Path(r"C:\seokhunchoi_Ax_Fullstack\finalproject") if os.name == "nt" else Path.home()/"finalproject"
 
 
@@ -31,6 +32,10 @@ def git(folder, *args):
 
 def check_repo(folder, name):
     require(Path(git(folder, "rev-parse", "--show-toplevel")).resolve() == folder.resolve(), str(folder))
+    if name == CODE:  # 저장소 이름 변경 전에 복제한 폴더의 origin을 새 주소로 바꾼다.
+        url = git(folder, "config", "--get", "remote.origin.url")
+        if url.removesuffix(".git").endswith(("github.com/"+OLD_CODE, "github.com:"+OLD_CODE)):
+            git(folder, "remote", "set-url", "origin", url.replace(OLD_CODE, CODE))
     for flags in ((), ("--push",)):
         url = git(folder, "remote", "get-url", *flags, "--all", "origin")
         require(url in ("https://github.com/"+name+".git", "https://github.com/"+name,
