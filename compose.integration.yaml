@@ -1,0 +1,89 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: edupulse_d0
+      POSTGRES_PASSWORD: local-owner-only
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./contracts/schema-check.sql:/docker-entrypoint-initdb.d/02-check.sql:ro
+      - ./contracts/migrations/002_learning_context.sql:/docker-entrypoint-initdb.d/03-context.sql:ro
+      - ./contracts/migrations/003_report_kind.sql:/docker-entrypoint-initdb.d/04-kind.sql:ro
+      - ./contracts/migrations/004_learner_support.sql:/docker-entrypoint-initdb.d/05-support.sql:ro
+      # 파일 이름 순서로 실행되므로 support 뒤, seed 앞에 오는 이름을 쓴다.
+      - ./contracts/migrations/005_account_pending.sql:/docker-entrypoint-initdb.d/05-waiting.sql:ro
+      - ./server/db/integration/seed.sql:/docker-entrypoint-initdb.d/06-seed.sql:ro
+      - ./server/db/integration/access.sql:/docker-entrypoint-initdb.d/07-access.sql:ro
+      - ./contracts/migrations/006_ingest_stats.sql:/docker-entrypoint-initdb.d/08-ingest-stats.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -d edupulse_d0 -U postgres && PGPASSWORD=local-api-only psql -h 127.0.0.1 -U d0_api -d edupulse_d0 -Atc 'SELECT count(*) FROM accounts' | grep -qx 6"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  api:
+    build: ./server
+    environment:
+      D0_MODE: local
+      UPLOAD_DIR: /data/uploads
+      # 웹 서버가 덮어쓴 접속 주소를 로그인 제한에 쓴다. API 포트는 이 PC에만 열린다.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - uploads:/data/uploads
+      - ./server/assembled.py:/app/main.py:ro
+      - ./acceptance/tests:/app/tests:ro
+      - ./contracts:/app/contracts:ro
+      - ./acceptance/contracts/openapi.yaml:/app/contracts/openapi.yaml:ro
+      - ./acceptance/contracts/openapi-v2.yaml:/app/contracts/openapi-v2.yaml:ro
+      - ./acceptance/contracts/examples:/app/contracts/examples:ro
+      - ./tools:/checker:ro
+      - ./docs:/app/docs:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${D0_PORT:-18080}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  web:
+    build: ./web
+    environment:
+      # 관리자가 고를 수 있는 기관 ID. 쉼표로 나눈다.
+      ADMIN_ORGS: ${ADMIN_ORGS:-O1,O2}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-18081}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  worker:
+    build: ./server
+    command: ["python", "worker.py"]
+    environment:
+      D0_MODE: local
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+      - ./server/assembled.py:/app/main.py:ro
+    depends_on:
+      db:
+        condition: service_healthy
+  # 화면 시험 전용. 웹과 네트워크를 공유해 실제 사용처럼 localhost 주소로 접속한다.
+  browser:
+    profiles: [browser]
+    build: ./acceptance/tests/support/browser
+    network_mode: "service:web"
+    shm_size: 1gb
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  data:
+  uploads:

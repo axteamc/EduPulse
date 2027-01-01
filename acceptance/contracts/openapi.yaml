@@ -1,0 +1,5025 @@
+openapi: 3.1.0
+info:
+  title: EduPulse AI
+  version: 1.0.0
+servers:
+- url: /api/v1
+security:
+- bearer: []
+x-delivery-errors:
+  SUPPORT_COMPLETED: 발송 직전에 수료를 확인함
+  SUPPORT_RETURNED: 발송 직전에 7일 안 학습을 확인함
+  SUPPORT_ENDED: 발송 직전에 수강 종료나 휴강을 확인함
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: 로그인
+      x-roles: []
+      parameters: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /me:
+    get:
+      operationId: me
+      summary: 계정 확인
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters: []
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/batches:
+    post:
+      operationId: upload
+      summary: 적재 요청
+      x-roles:
+      - REQUESTER
+      x-errors:
+      - status: 403
+        code: FORBIDDEN
+        when: 기관 전체를 배정받지 않은 교육자의 적재
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: 비동기 접수 또는 기존 작업 참조
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: 파일 상한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: 형식 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+    get:
+      operationId: batches
+      summary: 배치 목록
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - SUCCEEDED
+          - FAILED
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/batches/{batchId}:
+    get:
+      operationId: batch
+      summary: 작업 상태
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/batches/{batchId}/quality:
+    get:
+      operationId: quality
+      summary: 품질 요약
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quality'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/batches/{batchId}/issues:
+    get:
+      operationId: issues
+      summary: 행별 진단
+      x-roles:
+      - REQUESTER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuePage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/weekly:
+    get:
+      operationId: weekly
+      summary: 주간 카드
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/lessons:
+    get:
+      operationId: lessons
+      summary: 차시별 지표와 선별
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      x-errors:
+      - status: 404
+        code: NOT_FOUND
+        when: 배정되지 않은 강의. 없는 ID와 본문이 같다
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonReport'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/diagnostics:
+    get:
+      operationId: diagnostics
+      summary: 비효율 진단
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        schema: {type: string, minLength: 1, maxLength: 128}
+      - name: code
+        in: query
+        schema: {$ref: '#/components/schemas/DiagnosticCode'}
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/diagnostics/summary:
+    get:
+      operationId: diagnosticSummary
+      summary: 기관 전체 비효율 진단 요약
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticSummary'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/courses:
+    get:
+      operationId: courses
+      summary: 강좌별 지표
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoursePage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/analytics/risks:
+    get:
+      operationId: risks
+      summary: 위험 후보
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: band
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - NORMAL
+          - WATCH
+          - HIGH
+      - name: stalled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/assignments:
+    get:
+      operationId: assignments
+      summary: 강의 배정
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/recipients:
+    get:
+      operationId: recipients
+      summary: 수신처
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: userId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipientPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/support:
+    get:
+      operationId: support
+      summary: 학습자 지원 대상
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      x-errors:
+      - status: 404
+        code: NOT_FOUND
+        when: 배정되지 않은 강의. 없는 ID와 본문이 같다
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - COURSE_PLAN
+          - RETURN
+      - name: available
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/questions:
+    get:
+      operationId: questions
+      summary: 차시 질문
+      x-roles:
+      - REQUESTER
+      x-errors:
+      - status: 404
+        code: NOT_FOUND
+        when: 배정되지 않은 강의. 없는 ID와 본문이 같다
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: batchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: weekStart
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: courseId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: lessonId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: conceptId
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/generations:
+    post:
+      operationId: generate
+      summary: 초안 요청
+      x-roles:
+      - REQUESTER
+      x-errors:
+      - status: 403
+        code: FORBIDDEN
+        when: 기관 전체를 배정받지 않은 교육자의 기관 보고서 생성
+      - status: 404
+        code: NOT_FOUND
+        when: 배정되지 않은 강의. 없는 ID와 본문이 같다
+      - status: 422
+        code: NO_SELECTED_LESSON
+        when: 먼저 확인할 차시가 없는 강의의 개선 리포트
+      - status: 409
+        code: SUPPORT_EXISTS
+        when: 같은 학습자와 주의 안내가 이미 있음. 작성자와 강좌는 알리지 않는다
+      - status: 422
+        code: SUPPORT_EXCLUDED
+        when: 지원 유형 1~4, 14일 안 발송, 수신처 없음, 동의 철회
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: 비동기 접수 또는 기존 작업 참조
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Generate'
+  /orgs/{orgId}/generations/{generationId}:
+    get:
+      operationId: generation
+      summary: 생성 상태
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: generationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Generation'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/reports:
+    get:
+      operationId: reports
+      summary: 검토 목록
+      description: ADMIN에게는 각 Report의 facts.lessons[].excerpts를 빈 배열로 반환한다.
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SENT
+      - name: weekStart
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ORG_SUMMARY
+          - PERSONAL_COACHING
+          - COURSE_IMPROVEMENT
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/reports/{reportId}:
+    get:
+      operationId: report
+      summary: 본문과 근거
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: edit
+      summary: 편집
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Edit'
+  /orgs/{orgId}/reports/{reportId}/submit:
+    post:
+      operationId: submit
+      summary: 제출
+      x-roles:
+      - REQUESTER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+  /orgs/{orgId}/reports/{reportId}/approve:
+    post:
+      operationId: approve
+      summary: 승인
+      x-roles:
+      - APPROVER
+      x-errors:
+      - status: 409
+        code: SELF_RECIPIENT
+        when: 승인자 본인 계정에 연결된 수신처
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+  /orgs/{orgId}/reports/{reportId}/reject:
+    post:
+      operationId: reject
+      summary: 반려
+      x-roles:
+      - APPROVER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reject'
+  /orgs/{orgId}/reports/{reportId}/clone:
+    post:
+      operationId: clone
+      summary: 반려본 복제
+      x-roles:
+      - REQUESTER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: 복제 완료
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+  /orgs/{orgId}/reports/{reportId}/send:
+    post:
+      operationId: send
+      summary: 발송 접수
+      x-roles:
+      - APPROVER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: 비동기 접수 또는 기존 작업 참조
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queued'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+  /orgs/{orgId}/deliveries/{deliveryId}:
+    get:
+      operationId: delivery
+      summary: 발송 결과
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/deliveries/{deliveryId}/retry:
+    post:
+      operationId: retry
+      summary: 확정 실패 재시도
+      x-roles:
+      - APPROVER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '202':
+          description: 비동기 접수 또는 기존 작업 참조
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Queued'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+  /orgs/{orgId}/deliveries/{deliveryId}/reconcile:
+    post:
+      operationId: reconcile
+      summary: 불명 결과 대사
+      x-roles:
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Change'
+        '400':
+          description: 업무 규칙 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 경합 또는 키 충돌
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reconcile'
+  /orgs/{orgId}/audit:
+    get:
+      operationId: audit
+      summary: 감사 이력
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: until
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: reportId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/audit/summary:
+    get:
+      operationId: auditSummary
+      summary: 감사 이력 합계
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: until
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: reportId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditSummary'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/llm-calls:
+    get:
+      operationId: calls
+      summary: 모델 호출
+      x-roles:
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: until
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: generationId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallPage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/llm-usage:
+    get:
+      operationId: usage
+      summary: 비용 합계
+      x-roles:
+      - ADMIN
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - name: until
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orgs/{orgId}/home:
+    get:
+      operationId: home
+      summary: 이번 주 확인할 것
+      x-roles:
+      - REQUESTER
+      - APPROVER
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Home'
+        '401':
+          description: 인증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: 역할 위반
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: 범위 밖 또는 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: 입력 검증 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: 호출 제한
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid
+        field:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - code
+      - message
+      - requestId
+      - field
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - email
+      - password
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        account:
+          $ref: '#/components/schemas/Account'
+      required:
+      - accessToken
+      - expiresAt
+      - account
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        orgId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        role:
+          type: string
+          enum:
+          - REQUESTER
+          - APPROVER
+          - ADMIN
+      required:
+      - id
+      - orgId
+      - role
+    Upload:
+      description: 맥락 파일 다섯 개는 모두 보내거나 모두 뺀다. roster는 이름을 가리는 데만 쓰고 저장하지 않는다.
+      type: object
+      additionalProperties: false
+      properties:
+        file:
+          type: string
+          format: binary
+        from:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+        unit:
+          type: string
+          enum:
+          - PERCENT
+          - FRACTION
+        source:
+          type: string
+          enum:
+          - PROVIDED
+          - SIMULATED
+        courses:
+          type: string
+          format: binary
+        eventLessons:
+          type: string
+          format: binary
+        quizResults:
+          type: string
+          format: binary
+        questions:
+          type: string
+          format: binary
+        enrollments:
+          type: string
+          format: binary
+        roster:
+          type: string
+          format: binary
+      required:
+      - file
+      - from
+      - until
+      - unit
+      dependentRequired:
+        courses:
+        - eventLessons
+        - quizResults
+        - questions
+        - enrollments
+        eventLessons:
+        - courses
+        - quizResults
+        - questions
+        - enrollments
+        quizResults:
+        - courses
+        - eventLessons
+        - questions
+        - enrollments
+        questions:
+        - courses
+        - eventLessons
+        - quizResults
+        - enrollments
+        enrollments:
+        - courses
+        - eventLessons
+        - quizResults
+        - questions
+        roster:
+        - courses
+        - eventLessons
+        - quizResults
+        - questions
+        - enrollments
+    Ticket:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+    Batch:
+      description: source가 null이면 출처를 기록하기 전의 배치다.
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - SUCCEEDED
+          - FAILED
+        errorCode:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        finishedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        from:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+        unit:
+          type: string
+          enum:
+          - PERCENT
+          - FRACTION
+        fileHash:
+          type: string
+          minLength: 1
+          maxLength: 128
+        ruleVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - PROVIDED
+            - SIMULATED
+          - type: 'null'
+      required:
+      - id
+      - state
+      - errorCode
+      - createdAt
+      - finishedAt
+      - from
+      - until
+      - unit
+      - fileHash
+      - ruleVersion
+      - source
+    Quality:
+      description: 질문이 없는 배치는 null, 명부 없이 적재하면 false(이름 확인 안 함)다.
+      type: object
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        accepted:
+          type: integer
+          minimum: 0
+        duplicate:
+          type: integer
+          minimum: 0
+        quarantined:
+          type: integer
+          minimum: 0
+        recovered:
+          type: integer
+          minimum: 0
+        excluded:
+          type: integer
+          minimum: 0
+        issues:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              code:
+                type: string
+                minLength: 1
+                maxLength: 128
+              rows:
+                type: integer
+                minimum: 0
+            required:
+            - code
+            - rows
+        namesChecked:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+      required:
+      - total
+      - accepted
+      - duplicate
+      - quarantined
+      - recovered
+      - excluded
+      - issues
+      - namesChecked
+    Ratio:
+      description: 분모가 0이면 이 객체 대신 null을 준다. 값 0은 분모가 있는 실제 0이다.
+      type: object
+      additionalProperties: false
+      properties:
+        numerator:
+          type: integer
+          minimum: 0
+        denominator:
+          type: integer
+          minimum: 1
+        rate:
+          type: number
+          minimum: 0
+          maximum: 100
+      required:
+      - numerator
+      - denominator
+      - rate
+    LessonConcept:
+      description: questions와 askers는 최근 4주 값이고 분류 결과가 없으면 null이다.
+      type: object
+      additionalProperties: false
+      properties:
+        conceptId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+        wrong:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        questions:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        askers:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+      required:
+      - conceptId
+      - name
+      - wrong
+      - questions
+      - askers
+    Lesson:
+      type: object
+      additionalProperties: false
+      properties:
+        lessonId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        position:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum:
+          - THEORY
+          - PRACTICE
+          - ASSESSMENT
+        objective:
+          type: string
+          minLength: 1
+        judgment:
+          anyOf:
+          - type: string
+            enum:
+            - CHECK_FIRST
+            - PROGRESS_CHANGE
+          - type: 'null'
+        learners:
+          type: integer
+          minimum: 0
+        notAdvanced:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        repeated:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        askers:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        questions:
+          type: integer
+          minimum: 0
+        classification:
+          type: string
+          enum:
+          - NONE
+          - PENDING
+          - DONE
+          - FAILED
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonConcept'
+      required:
+      - lessonId
+      - position
+      - title
+      - type
+      - objective
+      - judgment
+      - learners
+      - notAdvanced
+      - repeated
+      - askers
+      - questions
+      - classification
+      - concepts
+    LessonReport:
+      type: object
+      additionalProperties: false
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        weekStart:
+          type: string
+          format: date
+        courseId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseTitle:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - PROVIDED
+            - SIMULATED
+          - type: 'null'
+        state:
+          type: string
+          enum:
+          - NO_DATA
+          - NO_LESSON_INFO
+          - SMALL_SAMPLE
+          - SHORT_OBSERVATION
+          - NONE_SELECTED
+          - SELECTED
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+      required:
+      - batchId
+      - weekStart
+      - courseId
+      - courseTitle
+      - source
+      - state
+      - items
+      allOf:
+      - if:
+          properties:
+            state:
+              enum:
+              - NO_DATA
+              - NO_LESSON_INFO
+          required:
+          - state
+        then:
+          properties:
+            items:
+              maxItems: 0
+        else:
+          properties:
+            items:
+              minItems: 1
+      - if:
+          properties:
+            state:
+              const: SELECTED
+          required:
+          - state
+        then:
+          properties:
+            items:
+              contains:
+                properties:
+                  judgment:
+                    type: string
+                    enum:
+                    - CHECK_FIRST
+                    - PROGRESS_CHANGE
+        else:
+          properties:
+            items:
+              items:
+                properties:
+                  judgment:
+                    type: 'null'
+    Assignment:
+      description: courseId가 null이면 기관 전체(보고 담당)다. endOn 당일부터 무효다.
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        courseId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        startOn:
+          type: string
+          format: date
+        endOn:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - id
+      - accountId
+      - courseId
+      - startOn
+      - endOn
+    AssignmentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignment'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    Issue:
+      type: object
+      additionalProperties: false
+      properties:
+        rowNo:
+          type: integer
+          minimum: 1
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        field:
+          type: string
+          minLength: 1
+          maxLength: 128
+        evidenceRows:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        disposition:
+          type: string
+          enum:
+          - ACCEPTED
+          - DUPLICATE
+          - QUARANTINED
+      required:
+      - rowNo
+      - code
+      - field
+      - evidenceRows
+      - disposition
+    Metrics:
+      type: object
+      additionalProperties: false
+      properties:
+        observed:
+          type: integer
+          minimum: 0
+        active:
+          type: integer
+          minimum: 0
+        activeRate:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        sessions:
+          type: integer
+          minimum: 0
+        meanMinutes:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        progressPairs:
+          type: integer
+          minimum: 0
+        meanProgress:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 100
+          - type: 'null'
+        watch:
+          type: integer
+          minimum: 0
+        high:
+          type: integer
+          minimum: 0
+        stalled:
+          type: integer
+          minimum: 0
+        riskTotal:
+          type: integer
+          minimum: 0
+      required:
+      - observed
+      - active
+      - activeRate
+      - sessions
+      - meanMinutes
+      - progressPairs
+      - meanProgress
+      - watch
+      - high
+      - stalled
+      - riskTotal
+    Summary:
+      type: object
+      additionalProperties: false
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        weekStart:
+          type: string
+          format: date
+        courseId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+        shortWindow:
+          type: boolean
+        metricVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - batchId
+      - weekStart
+      - courseId
+      - metrics
+      - shortWindow
+      - metricVersion
+    Course:
+      type: object
+      additionalProperties: false
+      properties:
+        courseId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+      required:
+      - courseId
+      - metrics
+    Risk:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        lastActive:
+          type: string
+          format: date
+        gapDays:
+          type: integer
+          minimum: 0
+        band:
+          type: string
+          enum:
+          - NORMAL
+          - WATCH
+          - HIGH
+        stalled:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+      required:
+      - userId
+      - lastActive
+      - gapDays
+      - band
+      - stalled
+    Recipient:
+      description: userId가 null이고 linkedAccount가 false면 공용 수신처다. 계정 ID는 주지 않는다.
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        userId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SLACK
+        maskedLabel:
+          type: string
+          minLength: 1
+          maxLength: 128
+        available:
+          type: boolean
+        linkedAccount:
+          type: boolean
+      required:
+      - id
+      - version
+      - userId
+      - channel
+      - maskedLabel
+      - available
+      - linkedAccount
+      if:
+        properties:
+          userId:
+            type: string
+      then:
+        properties:
+          linkedAccount:
+            const: false
+          channel:
+            const: EMAIL
+    SupportItem:
+      description: NOTICE_OPEN은 진행 중인 안내가 있다는 뜻이고 작성자와 강좌는 알리지 않는다.
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        type:
+          anyOf:
+          - type: string
+            enum:
+            - COURSE_PLAN
+            - RETURN
+          - type: 'null'
+        lastActive:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        gapDays:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        otherCourseActive:
+          type: boolean
+        available:
+          type: boolean
+        excludedReason:
+          anyOf:
+          - type: string
+            enum:
+            - COMPLETED
+            - ENDED
+            - RECENT
+            - REGULAR
+            - NOTICE_SENT
+            - NOTICE_OPEN
+            - NO_RECIPIENT
+            - CONSENT_REVOKED
+          - type: 'null'
+      required:
+      - userId
+      - courseId
+      - type
+      - lastActive
+      - gapDays
+      - otherCourseActive
+      - available
+      - excludedReason
+      allOf:
+      - if:
+          properties:
+            gapDays:
+              type: integer
+              maximum: 6
+        then:
+          properties:
+            type:
+              type: 'null'
+            available:
+              const: false
+            excludedReason:
+              enum:
+              - COMPLETED
+              - ENDED
+              - RECENT
+      - if:
+          properties:
+            type:
+              const: COURSE_PLAN
+        then:
+          properties:
+            otherCourseActive:
+              const: true
+      - if:
+          properties:
+            type:
+              const: RETURN
+        then:
+          properties:
+            otherCourseActive:
+              const: false
+      - if:
+          properties:
+            available:
+              const: true
+          required:
+          - available
+        then:
+          properties:
+            type:
+              type: string
+              enum:
+              - COURSE_PLAN
+              - RETURN
+            excludedReason:
+              type: 'null'
+        else:
+          properties:
+            excludedReason:
+              type: string
+    SupportPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportItem'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    Question:
+      description: text는 이름과 연락처를 가린 글이다. 학습자 키는 주지 않는다. 분류 전이면 label이 null이다.
+      type: object
+      additionalProperties: false
+      properties:
+        questionId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        lessonId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        askedAt:
+          type: string
+          format: date-time
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        label:
+          anyOf:
+          - type: string
+            enum:
+            - CONCEPT
+            - OTHER
+            - UNCLEAR
+          - type: 'null'
+        conceptId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+      required:
+      - questionId
+      - lessonId
+      - askedAt
+      - text
+      - label
+      - conceptId
+      allOf:
+      - if:
+          properties:
+            label:
+              const: CONCEPT
+          required:
+          - label
+        then:
+          properties:
+            conceptId:
+              type: string
+              minLength: 1
+              maxLength: 128
+        else:
+          properties:
+            conceptId:
+              type: 'null'
+    QuestionPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    Generate:
+      description: teacherNote는 COURSE_IMPROVEMENT에만 쓴다. 안내 대상은 수신처에서 서버가 정한다.
+      type: object
+      additionalProperties: false
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        weekStart:
+          type: string
+          format: date
+        courseId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        recipientId:
+          type: string
+          format: uuid
+        recipientVersion:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum:
+          - ORG_SUMMARY
+          - PERSONAL_COACHING
+          - COURSE_IMPROVEMENT
+        teacherNote:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 500
+          - type: 'null'
+      required:
+      - batchId
+      - weekStart
+      - courseId
+      - recipientId
+      - recipientVersion
+      - kind
+      allOf:
+      - if:
+          properties:
+            kind:
+              const: COURSE_IMPROVEMENT
+          required:
+          - kind
+        then:
+          properties:
+            courseId:
+              type: string
+              minLength: 1
+              maxLength: 128
+        else:
+          properties:
+            teacherNote:
+              type: 'null'
+    Generation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - SUCCEEDED
+          - FAILED
+        errorCode:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        finishedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        reportId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+      required:
+      - id
+      - state
+      - errorCode
+      - createdAt
+      - finishedAt
+      - reportId
+    LessonEvidence:
+      description: 생성할 때 고정하는 차시 근거. excerpts는 가린 질문 발췌이고 승인자는 이 발췌만 본다.
+      type: object
+      additionalProperties: false
+      properties:
+        courseId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseTitle:
+          type: string
+          minLength: 1
+        lessonId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        title:
+          type: string
+          minLength: 1
+        position:
+          type: integer
+          minimum: 1
+        judgment:
+          type: string
+          enum:
+          - CHECK_FIRST
+          - PROGRESS_CHANGE
+        notAdvanced:
+          $ref: '#/components/schemas/Ratio'
+        notAdvancedOthers:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        askers:
+          anyOf:
+          - $ref: '#/components/schemas/Ratio'
+          - type: 'null'
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonConcept'
+        excerpts:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+          maxItems: 5
+      required:
+      - courseId
+      - courseTitle
+      - lessonId
+      - title
+      - position
+      - judgment
+      - notAdvanced
+      - notAdvancedOthers
+      - askers
+      - concepts
+      - excerpts
+    SupportEvidence:
+      description: 안내문의 근거. 다른 강좌는 활동 여부만 담는다.
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - COURSE_PLAN
+          - RETURN
+        lastActive:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        gapDays:
+          anyOf:
+          - type: integer
+            minimum: 7
+          - type: 'null'
+        otherCourseActive:
+          type: boolean
+      required:
+      - type
+      - lastActive
+      - gapDays
+      - otherCourseActive
+      allOf:
+      - if:
+          properties:
+            type:
+              const: COURSE_PLAN
+        then:
+          properties:
+            otherCourseActive:
+              const: true
+      - if:
+          properties:
+            type:
+              const: RETURN
+        then:
+          properties:
+            otherCourseActive:
+              const: false
+    WeekComparison:
+      description: 기관 요약의 전주 지표. 같은 배치·범위·산식의 바로 앞 완전한 주만 쓴다. 변화량은 저장하지 않고 두 주의 값에서 구한다.
+      type: object
+      additionalProperties: false
+      properties:
+        weekStart:
+          type: string
+          format: date
+        metrics:
+          anyOf:
+          - $ref: '#/components/schemas/Metrics'
+          - type: 'null'
+        missing:
+          description: NO_WEEK은 배치에 전주가 없음, NO_OBSERVED는 두 주 중 하나의 관측자가 0명임.
+          anyOf:
+          - type: string
+            enum:
+            - NO_WEEK
+            - NO_OBSERVED
+          - type: 'null'
+      required:
+      - weekStart
+      - metrics
+      - missing
+      if:
+        properties:
+          missing:
+            const: NO_WEEK
+      then:
+        properties:
+          metrics:
+            type: 'null'
+      else:
+        properties:
+          metrics:
+            type: object
+    SupportCounts:
+      description: 만든 시점의 지원 현황. 학습자 한 명을 한 번만 센다. available은 두 유형 가운데 지금 안내할 수 있는 사람이다.
+      type: object
+      additionalProperties: false
+      properties:
+        coursePlan:
+          type: integer
+          minimum: 0
+        return:
+          type: integer
+          minimum: 0
+        available:
+          type: integer
+          minimum: 0
+      required:
+      - coursePlan
+      - return
+      - available
+    Facts:
+      description: 이행 전에 저장한 facts에는 kind부터 support까지의 항목이 없다. 저장된 값과 승인 지문은 고치지 않는다. 안내문의 personal은 위험 후보가 아니면 null이다.
+      type: object
+      additionalProperties: false
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        weekStart:
+          type: string
+          format: date
+        courseId:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        metrics:
+          $ref: '#/components/schemas/Metrics'
+        personal:
+          anyOf:
+          - $ref: '#/components/schemas/Risk'
+          - type: 'null'
+        metricVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        rendererVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        kind:
+          type: string
+          enum:
+          - ORG_SUMMARY
+          - PERSONAL_COACHING
+          - COURSE_IMPROVEMENT
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - PROVIDED
+            - SIMULATED
+          - type: 'null'
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonEvidence'
+        teacherNote:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 500
+          - type: 'null'
+        support:
+          $ref: '#/components/schemas/SupportEvidence'
+        comparison:
+          $ref: '#/components/schemas/WeekComparison'
+        supportCounts:
+          $ref: '#/components/schemas/SupportCounts'
+      required:
+      - batchId
+      - weekStart
+      - courseId
+      - metrics
+      - personal
+      - metricVersion
+      - rendererVersion
+      dependentRequired:
+        kind:
+        - source
+        source:
+        - kind
+        lessons:
+        - kind
+        teacherNote:
+        - kind
+        support:
+        - kind
+        comparison:
+        - kind
+        supportCounts:
+        - kind
+      allOf:
+      - if:
+          properties:
+            kind:
+              const: ORG_SUMMARY
+          required:
+          - kind
+        then:
+          required:
+          - lessons
+          properties:
+            personal:
+              type: 'null'
+            teacherNote: false
+            support: false
+      - if:
+          properties:
+            kind:
+              const: COURSE_IMPROVEMENT
+          required:
+          - kind
+        then:
+          required:
+          - lessons
+          - teacherNote
+          properties:
+            courseId:
+              type: string
+              minLength: 1
+              maxLength: 128
+            personal:
+              type: 'null'
+            support: false
+            comparison: false
+            supportCounts: false
+            lessons:
+              minItems: 1
+              items:
+                properties:
+                  judgment:
+                    const: CHECK_FIRST
+      - if:
+          properties:
+            kind:
+              const: PERSONAL_COACHING
+          required:
+          - kind
+        then:
+          required:
+          - support
+          properties:
+            lessons: false
+            teacherNote: false
+            comparison: false
+            supportCounts: false
+    Change:
+      type: object
+      additionalProperties: false
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SENT
+      required:
+      - reportId
+      - version
+      - status
+    Version:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+    Edit:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        body:
+          type: string
+          minLength: 1
+          maxLength: 8000
+      required:
+      - version
+      - body
+    Reject:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - version
+      - reason
+    Report:
+      description: facts에 kind가 있으면 이 값과 같다. 목록과 상세 모두 배정된 REQUESTER와 APPROVER만 질문 발췌를 본다. ADMIN 응답은 facts.lessons[].excerpts를 빈 배열로 내보내며 저장된 facts와 승인 지문은 변경하지 않는다.
+      type: object
+      additionalProperties: false
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SENT
+        authorId:
+          type: string
+          format: uuid
+        parentId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        generationId:
+          type: string
+          format: uuid
+        recipientId:
+          type: string
+          format: uuid
+        recipientVersion:
+          type: integer
+          minimum: 1
+        subjectUserId:
+          description: 안내받는 학습자 키. 개인 코칭에만 있고 이행 전 안내문이면 null이다.
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        facts:
+          $ref: '#/components/schemas/Facts'
+        body:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        approvedBy:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        approvedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        sentAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        rejectionReason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        deliveryId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        updatedAt:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum:
+          - ORG_SUMMARY
+          - PERSONAL_COACHING
+          - COURSE_IMPROVEMENT
+      required:
+      - reportId
+      - version
+      - status
+      - authorId
+      - parentId
+      - generationId
+      - recipientId
+      - recipientVersion
+      - facts
+      - body
+      - approvedBy
+      - approvedAt
+      - sentAt
+      - rejectionReason
+      - deliveryId
+      - updatedAt
+      - kind
+      allOf:
+      - if:
+          properties:
+            kind:
+              const: ORG_SUMMARY
+          required:
+          - kind
+        then:
+          properties:
+            facts:
+              properties:
+                kind:
+                  const: ORG_SUMMARY
+                personal:
+                  type: 'null'
+      - if:
+          properties:
+            kind:
+              const: PERSONAL_COACHING
+          required:
+          - kind
+        then:
+          properties:
+            facts:
+              properties:
+                kind:
+                  const: PERSONAL_COACHING
+      - if:
+          properties:
+            kind:
+              const: COURSE_IMPROVEMENT
+          required:
+          - kind
+        then:
+          properties:
+            facts:
+              properties:
+                kind:
+                  const: COURSE_IMPROVEMENT
+              required:
+              - kind
+    Queued:
+      type: object
+      additionalProperties: false
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SENT
+        deliveryId:
+          type: string
+          format: uuid
+      required:
+      - reportId
+      - version
+      - status
+      - deliveryId
+    Delivery:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        reportId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - QUEUED
+          - SENDING
+          - ACCEPTED
+          - FAILED
+          - UNKNOWN
+        createdAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        providerRef:
+          anyOf:
+          - type: string
+          - type: 'null'
+        errorCode:
+          anyOf:
+          - type: string
+          - type: 'null'
+        attempts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              attemptNo:
+                type: integer
+                minimum: 1
+              startedAt:
+                type: string
+                format: date-time
+              endedAt:
+                anyOf:
+                - type: string
+                  format: date-time
+                - type: 'null'
+              outcome:
+                type: string
+                enum:
+                - SENDING
+                - FAILED
+                - ACCEPTED
+                - UNKNOWN
+              errorCode:
+                anyOf:
+                - type: string
+                - type: 'null'
+            required:
+            - attemptNo
+            - startedAt
+            - endedAt
+            - outcome
+            - errorCode
+      required:
+      - id
+      - reportId
+      - state
+      - createdAt
+      - acceptedAt
+      - providerRef
+      - errorCode
+      - attempts
+    Reconcile:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        outcome:
+          type: string
+          enum:
+          - ACCEPTED
+          - FAILED
+        evidenceRef:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - version
+      - outcome
+      - evidenceRef
+    Audit:
+      type: object
+      additionalProperties: false
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+        actorId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        action:
+          type: string
+          minLength: 1
+          maxLength: 128
+        beforeStatus:
+          anyOf:
+          - type: string
+            enum:
+            - DRAFT
+            - PENDING
+            - APPROVED
+            - REJECTED
+            - SENT
+          - type: 'null'
+        afterStatus:
+          type: string
+          enum:
+          - DRAFT
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - SENT
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        recordedAt:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+          format: uuid
+        bodyHash:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - reportId
+      - version
+      - actorId
+      - action
+      - beforeStatus
+      - afterStatus
+      - reason
+      - recordedAt
+      - requestId
+      - bodyHash
+    Call:
+      description: 질문 분류 호출의 DB 전문은 30일 뒤 비운다. ADMIN 응답의 분류 입력은 보존 중 빈 문자열, 삭제 후 null이고 출력은 항상 null이다. 지문, 토큰, 비용, 결과는 남는다.
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        generationId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        requestId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 128
+        model:
+          type: string
+          minLength: 1
+          maxLength: 128
+        templateVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        safeInput:
+          anyOf:
+          - type: string
+          - type: 'null'
+        safeOutput:
+          anyOf:
+          - type: string
+          - type: 'null'
+        tokensIn:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        tokensOut:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        priceIn:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        priceOut:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        costUsd:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        startedAt:
+          type: string
+          format: date-time
+        latencyMs:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        result:
+          type: string
+          enum:
+          - STARTED
+          - OK
+          - ERROR
+          - TIMEOUT
+          - INVALID
+        errorCode:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        analysisId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        purgedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+      required:
+      - id
+      - generationId
+      - requestId
+      - provider
+      - model
+      - templateVersion
+      - safeInput
+      - safeOutput
+      - tokensIn
+      - tokensOut
+      - priceIn
+      - priceOut
+      - costUsd
+      - startedAt
+      - latencyMs
+      - result
+      - errorCode
+      - analysisId
+      - purgedAt
+      oneOf:
+      - properties:
+          generationId:
+            type: string
+            format: uuid
+          analysisId:
+            type: 'null'
+      - properties:
+          generationId:
+            type: 'null'
+          analysisId:
+            type: string
+            format: uuid
+      allOf:
+      - if:
+          properties:
+            analysisId:
+              type: string
+        then:
+          properties:
+            safeInput:
+              enum: ['', null]
+            safeOutput:
+              type: 'null'
+      - if:
+          properties:
+            purgedAt:
+              type: string
+          required:
+          - purgedAt
+        then:
+          properties:
+            safeInput:
+              type: 'null'
+            safeOutput:
+              type: 'null'
+            analysisId:
+              type: string
+              format: uuid
+        else:
+          properties:
+            safeInput:
+              type: string
+    Usage:
+      type: object
+      additionalProperties: false
+      properties:
+        calls:
+          type: integer
+          minimum: 0
+        knownCostUsd:
+          type: number
+          minimum: 0
+        unknownCostCount:
+          type: integer
+          minimum: 0
+      required:
+      - calls
+      - knownCostUsd
+      - unknownCostCount
+    BatchPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Batch'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    IssuePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    DiagnosticCode:
+      type: string
+      enum: [COURSE_STALL, CRAMMING, DEVICE_TIME, LOGIN_ONLY, REPEAT_START, TIME_EFFICIENCY]
+    DiagnosticSummary:
+      type: object
+      additionalProperties: false
+      required: [metricVersion, shortWindow, candidates, stallCourses, inefficientLearners, loginOnly, bestDeviceTime]
+      properties:
+        metricVersion: {type: string}
+        shortWindow: {type: boolean}
+        candidates: {type: array, items: {type: object, additionalProperties: false, required: [code, rows], properties: {code: {$ref: '#/components/schemas/DiagnosticCode'}, rows: {type: integer}}}}
+        stallCourses: {type: integer}
+        inefficientLearners: {type: integer}
+        loginOnly: {type: object, additionalProperties: false, required: [value, changePp], properties: {value: {type: [number, 'null']}, changePp: {type: [number, 'null']}}}
+        bestDeviceTime: {oneOf: [{type: object, additionalProperties: false, required: [deviceType, timeBand, value], properties: {deviceType: {type: string}, timeBand: {type: string, enum: [DAWN, MORNING, DAY, EVENING]}, value: {type: number}}}, {type: 'null'}]}
+    Diagnostic:
+      type: object
+      additionalProperties: false
+      required: [code, scope, courseId, userId, metric, segment, windowStart, windowEnd, value, numerator, denominator, sampleSize, candidate, detail, metricVersion]
+      properties:
+        code: {$ref: '#/components/schemas/DiagnosticCode'}
+        scope: {type: string, enum: [COURSE, LEARNER, LEARNER_COURSE, ORG]}
+        courseId: {type: [string, 'null']}
+        userId: {type: [string, 'null']}
+        metric: {type: string, enum: [completionRate, stallRate, efficiency, concentration, loginOnlyRate, startCount, repeatRate]}
+        segment: {oneOf: [{type: object, additionalProperties: false, required: [deviceType, timeBand], properties: {deviceType: {type: string}, timeBand: {type: string, enum: [DAWN, MORNING, DAY, EVENING]}}}, {type: 'null'}]}
+        windowStart: {type: string, format: date-time}
+        windowEnd: {type: string, format: date-time}
+        value: {type: [number, 'null']}
+        numerator: {type: [number, 'null']}
+        denominator: {type: [number, 'null']}
+        sampleSize: {type: integer}
+        candidate: {type: [boolean, 'null']}
+        detail: {oneOf: [{type: object, additionalProperties: false, required: [courseCandidate], properties: {courseCandidate: {type: [boolean, 'null']}}}, {type: object, additionalProperties: false, required: [pattern, activeDays, averageSessionMinutes], properties: {pattern: {enum: [CRAMMING, STEADY, null]}, activeDays: {type: integer}, averageSessionMinutes: {type: [number, 'null']}}}, {type: object, additionalProperties: false, required: [changePp], properties: {changePp: {type: [number, 'null']}}}, {type: object, additionalProperties: false, required: [progressGain], properties: {progressGain: {type: number}}}, {type: 'null'}]}
+        metricVersion: {type: string}
+    DiagnosticPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Diagnostic'}}
+        nextCursor: {type: [string, 'null']}
+    CoursePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    RiskPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Risk'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    RecipientPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recipient'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    ReportPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    AuditSummary:
+      type: object
+      additionalProperties: false
+      required: [records, accepted, rejected, retried, exhausted, unresolved, unresolvedReportId]
+      properties:
+        records: {type: integer, minimum: 0}
+        accepted: {type: integer, minimum: 0}
+        rejected: {type: integer, minimum: 0}
+        retried: {type: integer, minimum: 0}
+        exhausted: {type: integer, minimum: 0}
+        unresolved: {type: integer, minimum: 0}
+        unresolvedReportId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+    AuditPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    CallPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Call'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    HomeLesson:
+      type: object
+      additionalProperties: false
+      properties:
+        courseId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseTitle:
+          type: string
+          minLength: 1
+        lessonId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        title:
+          type: string
+          minLength: 1
+        position:
+          type: integer
+          minimum: 1
+        judgment:
+          type: string
+          enum:
+          - CHECK_FIRST
+          - PROGRESS_CHANGE
+      required:
+      - courseId
+      - courseTitle
+      - lessonId
+      - title
+      - position
+      - judgment
+    Home:
+      description: 선별이 없으면 selected는 비고 state가 사유다.
+      type: object
+      additionalProperties: false
+      properties:
+        weekStart:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        batchId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - PROVIDED
+            - SIMULATED
+          - type: 'null'
+        state:
+          type: string
+          enum:
+          - NO_DATA
+          - NO_LESSON_INFO
+          - SMALL_SAMPLE
+          - SHORT_OBSERVATION
+          - NONE_SELECTED
+          - SELECTED
+        selected:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeLesson'
+        pendingApprovals:
+          type: integer
+          minimum: 0
+      required:
+      - weekStart
+      - batchId
+      - source
+      - state
+      - selected
+      - pendingApprovals
+      allOf:
+      - if:
+          properties:
+            state:
+              const: SELECTED
+          required:
+          - state
+        then:
+          properties:
+            selected:
+              minItems: 1
+        else:
+          properties:
+            selected:
+              maxItems: 0

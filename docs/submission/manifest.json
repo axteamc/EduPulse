@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "S1",
+      "title": "서비스 기획 및 설계서",
+      "files": [
+        "개발산출물/01_프로젝트_기획서.md",
+        "개발산출물/02_요구사항_정의서.md",
+        "개발산출물/03_데이터_조사_정의서.md",
+        "개발산출물/04_도메인_모델_정의서.md",
+        "개발산출물/05_ERD_및_DB설계서.md",
+        "개발산출물/06_기능_API_정의서.md"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [
+        {
+          "kind": "실제",
+          "ref": "개발산출물/02_요구사항_정의서.md"
+        }
+      ],
+      "note": "03 데이터 조사 4장은 실제 자료 측정 후 채운다"
+    },
+    {
+      "id": "S2",
+      "title": "코드 저장소",
+      "files": [
+        "README.md",
+        "compose.yaml",
+        "server",
+        "web",
+        "contracts",
+        "tests"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [
+        {
+          "kind": "실제",
+          "ref": "README.md"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "S3",
+      "title": "실행 결과 및 시연 영상",
+      "files": [
+        "개발산출물/부록/시연_영상_및_화면.md",
+        "개발산출물/07_테스트_결과서.md"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [
+        {
+          "kind": "실제",
+          "ref": "개발산출물/07_테스트_결과서.md"
+        }
+      ],
+      "note": "시연 영상을 촬영하지 않았다"
+    },
+    {
+      "id": "S4",
+      "title": "구축 및 운영 가이드",
+      "files": [
+        "개발산출물/부록/구축_운영_가이드.md",
+        "docs/operations/deploy.md",
+        "docs/operations/restore.md"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [
+        {
+          "kind": "실제",
+          "ref": "docs/operations/restore.md"
+        }
+      ],
+      "note": "사람 검수 전이다"
+    },
+    {
+      "id": "S5",
+      "title": "트러블슈팅 보고서",
+      "files": [
+        "개발산출물/부록/트러블슈팅_보고서.md"
+      ],
+      "reviewer": "전원(담당 사례별)",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [],
+      "note": "담당자별 사례를 모으지 않았다"
+    },
+    {
+      "id": "S6",
+      "title": "최종 발표 자료",
+      "files": [
+        "개발산출물/부록/발표_자료.md",
+        "개발산출물/08_최종_결과보고서.md"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "제출",
+      "evidence": [],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "S7",
+      "title": "데이터 활용 명세서",
+      "files": [
+        "개발산출물/부록/데이터_활용_명세서.md"
+      ],
+      "reviewer": "A 담당",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "운영팀 한정",
+      "evidence": [],
+      "note": "운영팀 양식을 받지 않았다"
+    },
+    {
+      "id": "deploy",
+      "title": "실제 서버 배포",
+      "files": [
+        "docs/operations/deploy.md"
+      ],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [
+        {
+          "kind": "모의",
+          "ref": "docs/operations/deploy.md"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "live-model",
+      "title": "배포 환경의 실제 모델",
+      "files": [],
+      "reviewer": "B 담당",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [
+        {
+          "kind": "모의",
+          "ref": "docs/evidence/B/B3.1-new-3.json"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "email-arrival",
+      "title": "이메일 실제 도착",
+      "files": [],
+      "reviewer": "C 담당",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [
+        {
+          "kind": "모의",
+          "ref": "tests/e2e/receiver.py"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "slack-arrival",
+      "title": "Slack 실제 도착",
+      "files": [],
+      "reviewer": "C 담당",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [
+        {
+          "kind": "모의",
+          "ref": "tests/e2e/receiver.py"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    },
+    {
+      "id": "security-pledge",
+      "title": "보안서약 제출 확인",
+      "files": [],
+      "reviewer": "전원",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [],
+      "note": "제출 확인 기록을 받지 않았다"
+    },
+    {
+      "id": "submission-form",
+      "title": "운영팀 제출 양식·마감 확인",
+      "files": [],
+      "reviewer": "D 시니어",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [],
+      "note": "운영팀 양식과 제출 방법을 확인하지 않았다"
+    },
+    {
+      "id": "nfr06-human",
+      "title": "NFR-06 사람 평가",
+      "files": [],
+      "reviewer": "B 담당",
+      "reviewed": null,
+      "state": "미완료",
+      "scope": "팀 내부",
+      "evidence": [
+        {
+          "kind": "모의",
+          "ref": "docs/evidence/B/B2.2.md"
+        }
+      ],
+      "note": "팀 앱에서 확인한 결과와 검토 기록이 필요하다."
+    }
+  ]
+}

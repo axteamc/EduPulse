@@ -1,0 +1,17 @@
+# 보관한 이미지와 설정으로만 기동한다. 절차는 docs/operations/deploy.md에 있다.
+services:
+  api:
+    image: ${API_IMAGE:?API_IMAGE}
+    pull_policy: never
+    environment:
+      D0_MODE: ${D0_MODE-}
+      DATABASE_URL: ${DATABASE_URL-}
+  worker:
+    image: ${WORKER_IMAGE:?WORKER_IMAGE}
+    pull_policy: never
+    environment:
+      D0_MODE: ${D0_MODE-}
+      DATABASE_URL: ${DATABASE_URL-}
+  web:
+    image: ${WEB_IMAGE:?WEB_IMAGE}
+    pull_policy: never

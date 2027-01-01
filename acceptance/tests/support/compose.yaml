@@ -1,0 +1,8 @@
+# 끝나면 버리는 시험 DB. 디스크 동기화를 끄고 접속 암호 해시의 반복 횟수만 줄인다.
+# 암호 확인·SQL·잠금·트랜잭션 동작은 그대로다. 시험은 접속을 수천 번 새로 연다.
+# 성능을 재는 A2.2와 DB를 다시 띄우는 여정에는 쓰지 않는다(tools/check.py).
+services:
+  db:
+    environment:
+      POSTGRES_INITDB_ARGS: --no-sync -c scram_iterations=1
+    command: [postgres, -c, fsync=off, -c, synchronous_commit=off, -c, full_page_writes=off, -c, scram_iterations=1]

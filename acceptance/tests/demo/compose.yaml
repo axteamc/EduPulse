@@ -1,0 +1,30 @@
+# 시연판 화면 시험. compose.yaml 위에 겹쳐 쓴다.
+# 접속 주소는 로컬 기본값을 읽고 커서 비밀값은 켤 때마다 새로 만든다.
+services:
+  api:
+    entrypoint: &entry
+      - sh
+      - -ec
+      - |
+        DATABASE_URL=$$(python -c 'from app.settings import LOCAL_DB; print(LOCAL_DB)')
+        CURSOR_SECRET=$$(python -c 'import secrets; print(secrets.token_hex(32))')
+        export DATABASE_URL CURSOR_SECRET
+        exec "$$@"
+      - demo
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0"]
+    environment: &mode
+      D0_MODE: demo
+      PRACTICE_SEND: "1"
+      TRIAL_CODE: demo-screens-only-code
+  worker:
+    entrypoint: *entry
+    environment: *mode
+  web:
+    build:
+      args:
+        VITE_SIGNUP: "1"
+  browser:
+    volumes:
+      - ./tests:/app/tests:ro
+      # 앱 역할의 권한도 배포와 같은 문장으로 연다.
+      - ./server/app/signup_access.py:/app/signup_access.py:ro
