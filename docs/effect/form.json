@@ -1,0 +1,91 @@
+{
+  "setup": {
+    "A": null,
+    "B": null,
+    "C": null
+  },
+  "plan": [
+    {
+      "task": null,
+      "case": null,
+      "conditions": {
+        "week": null,
+        "data": null,
+        "target": null,
+        "approver_same": null,
+        "deadline": null,
+        "quality": null,
+        "authority": null
+      },
+      "order": null
+    }
+  ],
+  "rows": [
+    {
+      "task": null,
+      "case": null,
+      "conditions": {
+        "week": null,
+        "data": null,
+        "target": null,
+        "approver_same": null,
+        "deadline": null,
+        "quality": null,
+        "authority": null
+      },
+      "method": null,
+      "position": null,
+      "blind": null,
+      "start": null,
+      "end": null,
+      "R": {
+        "check": null,
+        "select": null,
+        "write": null,
+        "review": null,
+        "delivery": null
+      },
+      "P": {
+        "check": null,
+        "select": null,
+        "write": null,
+        "review": null,
+        "delivery": null
+      },
+      "M": null,
+      "wait": {
+        "model": null,
+        "queue": null,
+        "person": null
+      },
+      "counts": {
+        "reopen": null,
+        "retype": null,
+        "search": null,
+        "latest": null,
+        "requests": null,
+        "generation_failures": null,
+        "unchanged": null,
+        "fact": null,
+        "tone": null,
+        "action": null,
+        "wrong": null,
+        "duplicate": null,
+        "unapproved": null,
+        "rejection": null,
+        "retry": null
+      },
+      "quality": null,
+      "authority": null,
+      "approved": null,
+      "requested": null,
+      "accepted": null,
+      "received": null,
+      "match": null,
+      "outcome": null,
+      "useful": null,
+      "next": null
+    }
+  ],
+  "weekly": null
+}

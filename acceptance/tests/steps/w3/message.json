@@ -1,0 +1,450 @@
+[
+  {
+    "name": "기관 전체",
+    "facts": {
+      "rendererVersion": "v2",
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      }
+    },
+    "body": "## 요약\n본문",
+    "message": "[근거] 2025.02.17 – 02.23 · 기관 전체\n- 관측자 활동률 57.77% (238 ÷ 412명)\n- 평균 세션 41.36분\n- 7~13일 공백 31명 · 14일 이상 48명\n\n## 요약\n본문"
+  },
+  {
+    "name": "강좌, 해를 넘는 주, 천 단위, 소수 자리 채움",
+    "facts": {
+      "rendererVersion": "v2",
+      "weekStart": "2024-12-30",
+      "courseId": "K1",
+      "personal": null,
+      "metrics": {
+        "observed": 12345,
+        "active": 12345,
+        "activeRate": 100,
+        "meanMinutes": 1234.5,
+        "watch": 1200,
+        "high": 0
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2024.12.30 – 2025.01.05 · 강좌 K1\n- 관측자 활동률 100.00% (12,345 ÷ 12,345명)\n- 평균 세션 1,234.50분\n- 7~13일 공백 1,200명 · 14일 이상 0명\n\n본문"
+  },
+  {
+    "name": "분모 없음",
+    "facts": {
+      "rendererVersion": "v2",
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 0,
+        "active": 0,
+        "activeRate": null,
+        "meanMinutes": null,
+        "watch": 0,
+        "high": 0
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025.02.17 – 02.23 · 기관 전체\n- 관측자 활동률 자료 없음\n- 평균 세션 자료 없음\n- 7~13일 공백 0명 · 14일 이상 0명\n\n본문"
+  },
+  {
+    "name": "개인은 본인 값만",
+    "facts": {
+      "rendererVersion": "v2",
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": {
+        "userId": "U-4",
+        "lastActive": "2025-02-09",
+        "gapDays": 14,
+        "band": "HIGH",
+        "stalled": true
+      },
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025.02.17 – 02.23\n- 마지막 활동 2025.02.09\n- 공백 14일\n\n본문"
+  },
+  {
+    "name": "개인과 강좌",
+    "facts": {
+      "rendererVersion": "v2",
+      "weekStart": "2025-02-17",
+      "courseId": "K1",
+      "personal": {
+        "userId": "U-4",
+        "lastActive": "2025-02-09",
+        "gapDays": 14,
+        "band": "HIGH",
+        "stalled": null
+      },
+      "metrics": {
+        "observed": 1,
+        "active": 0,
+        "activeRate": 0,
+        "meanMinutes": null,
+        "watch": 0,
+        "high": 1
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025.02.17 – 02.23 · 강좌 K1\n- 마지막 활동 2025.02.09\n- 공백 14일\n\n본문"
+  },
+  {
+    "name": "이전 버전은 본문만",
+    "facts": {
+      "rendererVersion": "v1",
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 4,
+        "active": 1,
+        "activeRate": 25,
+        "meanMinutes": 30,
+        "watch": 2,
+        "high": 1
+      }
+    },
+    "body": "본문",
+    "message": "본문"
+  },
+  {
+    "name": "강의 개선",
+    "facts": {
+      "rendererVersion": "v3",
+      "kind": "COURSE_IMPROVEMENT",
+      "source": "SIMULATED",
+      "weekStart": "2025-02-24",
+      "courseId": "K1",
+      "personal": null,
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      },
+      "teacherNote": "의견은 보내지 않는다",
+      "lessons": [
+        {
+          "courseId": "K1",
+          "courseTitle": "객체지향 입문",
+          "lessonId": "L3",
+          "title": "JDK 17의\nList<String>",
+          "position": 3,
+          "judgment": "CHECK_FIRST",
+          "notAdvanced": {
+            "numerator": 36,
+            "denominator": 40,
+            "rate": 90
+          },
+          "notAdvancedOthers": {
+            "numerator": 4,
+            "denominator": 1200,
+            "rate": 0.33
+          },
+          "askers": {
+            "numerator": 12,
+            "denominator": 40,
+            "rate": 30
+          },
+          "concepts": [],
+          "excerpts": [
+            "발췌는 보내지 않는다"
+          ]
+        },
+        {
+          "courseId": "K1",
+          "courseTitle": "객체지향 입문",
+          "lessonId": "L12",
+          "title": "배열",
+          "position": 12,
+          "judgment": "CHECK_FIRST",
+          "notAdvanced": {
+            "numerator": 1200,
+            "denominator": 1300,
+            "rate": 92.31
+          },
+          "notAdvancedOthers": null,
+          "askers": null,
+          "concepts": [],
+          "excerpts": [
+            "발췌는 보내지 않는다"
+          ]
+        }
+      ]
+    },
+    "body": "## 배열\n본문",
+    "message": "[근거] 2025년 2월 24일 ~ 3월 2일 · 객체지향 입문\n- 3차시 JDK 17의 List<String>: 다음 차시로 넘어가지 않은 비율 90.00% (40명 중 36명) · 다른 차시 0.33% · 질문한 사람 12명\n- 12차시 배열: 다음 차시로 넘어가지 않은 비율 92.31% (1,300명 중 1,200명) · 다른 차시 자료 없음 · 질문한 사람 자료 없음\n\n## 배열\n본문"
+  },
+  {
+    "name": "차시가 있는 기관 요약",
+    "facts": {
+      "rendererVersion": "v3",
+      "kind": "ORG_SUMMARY",
+      "source": "SIMULATED",
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      },
+      "lessons": [
+        {
+          "courseId": "K1",
+          "courseTitle": "A 강의",
+          "lessonId": "L2",
+          "title": "변수",
+          "position": 2,
+          "judgment": "PROGRESS_CHANGE",
+          "notAdvanced": {
+            "numerator": 20,
+            "denominator": 40,
+            "rate": 50
+          },
+          "notAdvancedOthers": null,
+          "askers": null,
+          "concepts": [],
+          "excerpts": [
+            "발췌는 보내지 않는다"
+          ]
+        },
+        {
+          "courseId": "K1",
+          "courseTitle": "B 강의",
+          "lessonId": "L3",
+          "title": "배열",
+          "position": 3,
+          "judgment": "CHECK_FIRST",
+          "notAdvanced": {
+            "numerator": 36,
+            "denominator": 40,
+            "rate": 90
+          },
+          "notAdvancedOthers": null,
+          "askers": null,
+          "concepts": [],
+          "excerpts": [
+            "발췌는 보내지 않는다"
+          ]
+        }
+      ]
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일 · 기관 전체\n- 이번 주 학습 참여율 57.77% (412명 중 238명)\n- 한 번에 공부한 시간 평균 41.36분\n- 학습을 쉬고 있는 사람: 7~13일 31명 · 14일 이상 48명\n- 먼저 확인할 차시: B 강의 · 3차시 배열 · 넘어가지 않은 비율 90.00% (40명 중 36명)\n- 진도가 달라진 차시: A 강의 · 2차시 변수 · 넘어가지 않은 비율 50.00% (40명 중 20명)\n\n본문"
+  },
+  {
+    "name": "전주보다 낮은 활동률과 긴 세션, 차시",
+    "facts": {
+      "rendererVersion": "v4",
+      "kind": "ORG_SUMMARY",
+      "source": null,
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 100,
+        "active": 68,
+        "activeRate": 68,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      },
+      "lessons": [
+        {
+          "courseId": "K1",
+          "courseTitle": "B 강의",
+          "lessonId": "L3",
+          "title": "배열",
+          "position": 3,
+          "judgment": "CHECK_FIRST",
+          "notAdvanced": {
+            "numerator": 36,
+            "denominator": 40,
+            "rate": 90
+          },
+          "notAdvancedOthers": null,
+          "askers": null,
+          "concepts": [],
+          "excerpts": [
+            "발췌는 보내지 않는다"
+          ]
+        }
+      ],
+      "comparison": {
+        "weekStart": "2025-02-10",
+        "metrics": {
+          "observed": 90,
+          "active": 72,
+          "activeRate": 80,
+          "meanMinutes": 30.1,
+          "watch": 1,
+          "high": 2
+        },
+        "missing": null
+      },
+      "supportCounts": {
+        "coursePlan": 3,
+        "return": 1205,
+        "available": 4
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일 · 기관 전체\n- 이번 주 학습 참여율 68.00% (100명 중 68명)\n- 한 번에 공부한 시간 평균 41.36분\n- 학습을 쉬고 있는 사람: 7~13일 31명 · 14일 이상 48명\n- 지난주 학습 참여율 80.00% (90명 중 72명) · 이번 주가 12.00%p 낮음\n- 지난주 한 번에 공부한 시간 평균 30.10분 · 이번 주가 11.26분 김\n- 안내가 필요한 학습자: 계속 들을지 묻기 3명 · 다시 시작 돕기 1,205명 · 지금 안내할 수 있는 사람 4명\n- 먼저 확인할 차시: B 강의 · 3차시 배열 · 넘어가지 않은 비율 90.00% (40명 중 36명)\n\n본문"
+  },
+  {
+    "name": "전주와 같은 활동률, 이번 주 세션 없음",
+    "facts": {
+      "rendererVersion": "v4",
+      "kind": "ORG_SUMMARY",
+      "source": null,
+      "weekStart": "2025-02-17",
+      "courseId": "K1",
+      "personal": null,
+      "metrics": {
+        "observed": 3,
+        "active": 1,
+        "activeRate": 33.33,
+        "meanMinutes": null,
+        "watch": 0,
+        "high": 0
+      },
+      "lessons": [],
+      "comparison": {
+        "weekStart": "2025-02-10",
+        "metrics": {
+          "observed": 6,
+          "active": 2,
+          "activeRate": 33.33,
+          "meanMinutes": 12.5,
+          "watch": 0,
+          "high": 0
+        },
+        "missing": null
+      },
+      "supportCounts": {
+        "coursePlan": 0,
+        "return": 0,
+        "available": 0
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일 · 강의 K1\n- 이번 주 학습 참여율 33.33% (3명 중 1명)\n- 한 번에 공부한 시간 자료 없음\n- 학습을 쉬고 있는 사람: 7~13일 0명 · 14일 이상 0명\n- 지난주 학습 참여율 33.33% (6명 중 2명) · 이번 주와 같음\n- 지난주 한 번에 공부한 시간 평균 12.50분\n- 안내가 필요한 학습자: 계속 들을지 묻기 0명 · 다시 시작 돕기 0명 · 지금 안내할 수 있는 사람 0명\n\n본문"
+  },
+  {
+    "name": "소수 차이, 전주 세션 없음",
+    "facts": {
+      "rendererVersion": "v4",
+      "kind": "ORG_SUMMARY",
+      "source": null,
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 1000,
+        "active": 301,
+        "activeRate": 30.1,
+        "meanMinutes": 8.15,
+        "watch": 0,
+        "high": 0
+      },
+      "lessons": [],
+      "comparison": {
+        "weekStart": "2025-02-10",
+        "metrics": {
+          "observed": 1000,
+          "active": 299,
+          "activeRate": 29.9,
+          "meanMinutes": null,
+          "watch": 0,
+          "high": 0
+        },
+        "missing": null
+      },
+      "supportCounts": {
+        "coursePlan": 1,
+        "return": 0,
+        "available": 1
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일 · 기관 전체\n- 이번 주 학습 참여율 30.10% (1,000명 중 301명)\n- 한 번에 공부한 시간 평균 8.15분\n- 학습을 쉬고 있는 사람: 7~13일 0명 · 14일 이상 0명\n- 지난주 학습 참여율 29.90% (1,000명 중 299명) · 이번 주가 0.20%p 높음\n- 지난주 한 번에 공부한 시간 자료 없음\n- 안내가 필요한 학습자: 계속 들을지 묻기 1명 · 다시 시작 돕기 0명 · 지금 안내할 수 있는 사람 1명\n\n본문"
+  },
+  {
+    "name": "안내문은 위험 후보가 아니어도 기관 지표가 없다",
+    "facts": {
+      "rendererVersion": "v4",
+      "kind": "PERSONAL_COACHING",
+      "source": null,
+      "weekStart": "2025-02-17",
+      "courseId": "K1",
+      "personal": null,
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      },
+      "support": {
+        "type": "COURSE_PLAN",
+        "lastActive": "2025-01-05",
+        "gapDays": 49,
+        "otherCourseActive": true
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일 · 강의 K1\n- 마지막 학습일 2025년 1월 5일\n- 쉰 기간 49일\n\n본문"
+  },
+  {
+    "name": "학습한 적이 없는 사람",
+    "facts": {
+      "rendererVersion": "v4",
+      "kind": "PERSONAL_COACHING",
+      "source": null,
+      "weekStart": "2025-02-17",
+      "courseId": null,
+      "personal": null,
+      "metrics": {
+        "observed": 412,
+        "active": 238,
+        "activeRate": 57.77,
+        "meanMinutes": 41.36,
+        "watch": 31,
+        "high": 48
+      },
+      "support": {
+        "type": "RETURN",
+        "lastActive": null,
+        "gapDays": null,
+        "otherCourseActive": false
+      }
+    },
+    "body": "본문",
+    "message": "[근거] 2025년 2월 17일 ~ 23일\n- 학습 기록 없음\n\n본문"
+  }
+]

@@ -1,0 +1,44 @@
+x-mounts:
+  schema: &schema ../../../../contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+  check: &check ../../../../contracts/schema-check.sql:/docker-entrypoint-initdb.d/02-check.sql:ro
+  context: &context ../../../../contracts/migrations/002_learning_context.sql:/docker-entrypoint-initdb.d/03-context.sql:ro
+  kind: &kind ../../../../contracts/migrations/003_report_kind.sql:/docker-entrypoint-initdb.d/04-kind.sql:ro
+  support: &support ../../../../contracts/migrations/004_learner_support.sql:/docker-entrypoint-initdb.d/05-support.sql:ro
+  waiting: &waiting ../../../../contracts/migrations/005_account_pending.sql:/docker-entrypoint-initdb.d/05-waiting.sql:ro
+  seed: &seed ../../../../server/db/seed.sql:/docker-entrypoint-initdb.d/06-seed.sql:ro
+  access: &access ../../../../server/db/access.sql:/docker-entrypoint-initdb.d/07-access.sql:ro
+  stats: &stats ../../../../contracts/migrations/006_ingest_stats.sql:/docker-entrypoint-initdb.d/08-ingest-stats.sql:ro
+
+x-db: &db
+  image: postgres:16
+  environment:
+    POSTGRES_DB: edupulse_d0
+    POSTGRES_PASSWORD: local-owner-only
+  healthcheck:
+    test: ["CMD-SHELL", "PGPASSWORD=local-api-only psql -h 127.0.0.1 -U d0_api -d edupulse_d0 -Atc 'SELECT count(*) FROM accounts' | grep -qx 6"]
+    interval: 1s
+    timeout: 4s
+    retries: 30
+
+services:
+  a:
+    <<: *db
+    volumes: ["source:/var/lib/postgresql/data", *schema, *check, *context, *kind, *support, *waiting, *seed, *access, *stats]
+  b:
+    <<: *db
+    volumes: ["target:/var/lib/postgresql/data", *schema, *check, *context, *kind, *support, *waiting, *seed, *access, *stats]
+  api:
+    build: ../../../../server
+    environment:
+      D0_MODE: local
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ../../../../tests:/app/tests:ro
+      - ../../../../server/db/seed.sql:/app/db/seed.sql:ro
+
+volumes:
+  source:
+  target:
+networks:
+  default:
+    internal: true

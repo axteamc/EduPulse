@@ -1,0 +1,357 @@
+@import "tailwindcss";
+
+/* 값의 원본은 규칙/DESIGN.md §2. 화면에서는 이 토큰만 쓴다. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-tile: #f6f6f4;
+  --color-line: #e6e6e3;
+  --color-ink: #111111;
+  --color-text-2: #6b6b66;
+  --color-num-soft: #8e8e8a;
+  --color-pale: #c6c6c2;
+  --color-accent: #001c91;
+  --color-accent-soft: #e9ecf7;
+
+  --font-num: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+  --font-kr: "Noto Sans KR Variable", "Noto Sans KR", "Inter Tight Variable", system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", "Noto Sans KR Variable", "Noto Sans KR", system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-label: 13px;
+  --text-meta: 14px;
+  --text-body: 15px;
+  --text-ui: 16px;
+  --text-lead: 16px;
+  --text-logo: 20px;
+  --text-h3: 20px;
+  --text-input: 20px;
+  --text-band: 24px;
+  --text-detail: 28px;
+  --text-h1: 34px;
+  --text-num-s: 38px;
+  --text-num-m: 44px;
+  --text-num-l: 56px;
+  --text-hero: clamp(72px, 9vw, 120px);
+  --text-wordmark: clamp(64px, 12vw, 180px);
+
+  --leading-hero: 0.8;
+  --leading-num: 0.9;
+  --leading-title: 1.1;
+  --leading-body: 1.5;
+  --leading-read: 1.45;
+  --tracking-hero: -0.08em;
+  --tracking-num: -0.06em;
+  --tracking-krt: -0.05em;
+  --tracking-krb: -0.03em;
+
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-pill: 999px;
+
+  /* 900px 이하에서 메뉴가 위로 올라간다. */
+  --breakpoint-*: initial;
+  --breakpoint-nav: 901px;
+  /* 520px 이하에서 2열 타일이 1열이 된다. */
+  --breakpoint-pair: 521px;
+  /* 1000px 이하에서 상세의 행동 칸이 아래로 내려간다. */
+  --breakpoint-split: 1001px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white font-sans text-body leading-body text-ink;
+    overflow-x: clip;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* DESIGN §6.3 주요 버튼. 한 화면에 하나. */
+  .pill {
+    @apply flex h-12 items-center rounded-pill bg-accent px-6 font-kr text-lead font-medium text-white;
+    & > :last-child {
+      @apply ml-auto;
+    }
+    & > :only-child {
+      @apply mx-auto;
+    }
+    &:disabled {
+      @apply opacity-38;
+    }
+  }
+  .btn {
+    @apply inline-flex h-10 items-center rounded-xs border border-ink bg-white px-4 text-body text-ink pointer-coarse:min-h-11;
+  }
+  .btn.primary {
+    @apply border-accent bg-accent text-white;
+  }
+  .btn:disabled,
+  .act:disabled {
+    @apply opacity-38;
+  }
+  .text-link {
+    @apply inline-flex min-h-7 items-center underline pointer-coarse:min-h-11;
+  }
+  /* 상세 오른쪽의 행동. 한 줄에 하나씩 쌓는다. */
+  .act {
+    @apply flex h-12 items-center justify-between gap-3 rounded-xs border border-line bg-tile px-3 font-kr text-ui font-medium;
+    & small {
+      @apply font-num text-label font-normal text-text-2;
+    }
+    /* 아래에 입력 칸을 펼친 행동. */
+    &[aria-expanded="true"] {
+      @apply border-ink bg-white;
+    }
+    &.primary {
+      @apply border-accent bg-accent text-white;
+      & small {
+        @apply text-white/73;
+      }
+    }
+  }
+  /* 세로로 쌓는 선택지. 이름과 보조 설명이 한 줄에 있다. */
+  .option {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 rounded-xs border border-line bg-tile px-3 py-2.5 text-left text-body pointer-coarse:min-h-11;
+    & small {
+      @apply text-label text-text-2;
+    }
+    &[aria-pressed="true"] {
+      @apply border-accent bg-accent-soft;
+    }
+    &:disabled {
+      @apply opacity-50;
+    }
+  }
+  .dialog {
+    @apply m-auto w-full max-w-110 flex-col gap-3 rounded-xs border border-ink bg-white p-5 text-ink;
+    max-width: min(27.5rem, calc(100vw - 2rem));
+    &[open] {
+      @apply flex;
+    }
+    &::backdrop {
+      @apply bg-ink/45;
+    }
+  }
+
+  .menu-link {
+    @apply flex h-11 items-center rounded-xs px-3 text-ui pointer-coarse:min-h-11;
+    & small {
+      @apply text-text-2;
+    }
+    &[aria-current="page"] {
+      @apply bg-ink text-white;
+      & small {
+        @apply text-pale;
+      }
+    }
+  }
+
+  /* DESIGN §6.2 필터 칩. 선택에는 남색을 쓰지 않는다. */
+  /* 메뉴 하나 안의 화면 이동. */
+  .tab-link {
+    @apply -mb-px inline-flex h-11 items-center border-b-2 border-transparent font-kr text-ui text-text-2 pointer-coarse:min-h-11;
+    &[aria-current="page"] {
+      @apply border-ink font-medium text-ink;
+    }
+  }
+  .chip {
+    @apply h-9 shrink-0 rounded-xs border border-line bg-white px-3 text-meta whitespace-nowrap text-text-2 pointer-coarse:min-h-11;
+    &[aria-pressed="true"] {
+      @apply border-ink bg-ink text-white;
+    }
+  }
+
+  /* 글자가 곧 필터. 화살표 자리는 늘 비워 두어 떠도 글자가 밀리지 않는다. */
+  .filter {
+    @apply inline-flex max-w-full items-end;
+  }
+  .filter button:focus-visible {
+    outline-offset: -2px;
+  }
+  .filter-text {
+    @apply min-h-7 min-w-0 truncate text-left underline decoration-pale decoration-dotted underline-offset-4 pointer-coarse:min-h-11;
+    &:hover {
+      @apply text-ink decoration-ink;
+    }
+  }
+  .filter-arrow {
+    @apply flex h-7 w-6 shrink-0 items-end justify-center pb-2 text-ink opacity-0 pointer-coarse:h-11 pointer-coarse:w-9 pointer-coarse:pb-4 pointer-coarse:opacity-100;
+    & > span {
+      @apply border-x-4 border-t-5 border-x-transparent border-t-current;
+    }
+    .filter:hover &,
+    .filter:focus-within &,
+    .filter[data-open] & {
+      @apply opacity-100;
+    }
+  }
+  .filter-menu {
+    @apply fixed inset-auto m-0 max-h-75 w-56 flex-col overflow-y-auto rounded-xs border border-ink bg-white p-1 font-sans tracking-normal text-ink;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    &:popover-open {
+      @apply flex;
+    }
+  }
+  .filter-item {
+    @apply flex min-h-10 shrink-0 items-center justify-between gap-2 rounded-xs px-3 text-left text-body font-normal pointer-coarse:min-h-11;
+    & small {
+      @apply text-label text-text-2;
+    }
+    &:hover {
+      @apply bg-tile;
+    }
+    &[aria-checked="true"] {
+      @apply bg-ink text-white;
+      & small {
+        @apply text-pale;
+      }
+    }
+  }
+
+  /* DESIGN §6.1 타일. 위 라벨, 가운데 숫자, 아래 근거. */
+  .tile {
+    @apply relative flex min-h-32 min-w-0 flex-col rounded-xs border border-line bg-tile px-3.5 py-3;
+    & > small,
+    & > em {
+      @apply text-label text-text-2 not-italic;
+    }
+    & > b {
+      @apply my-auto font-num text-num-m leading-num font-light tracking-num tabular-nums;
+      & i {
+        @apply ml-1 tracking-normal text-text-2 not-italic;
+        font-size: 0.26em;
+      }
+    }
+    & > b.wide {
+      @apply text-num-l;
+    }
+    &.pale > b {
+      @apply text-num-soft;
+    }
+    &.accent {
+      @apply border-accent bg-accent text-white;
+      & > small,
+      & > em,
+      & > b i {
+        @apply text-white/73;
+      }
+    }
+    /* 값이 없으면 0 대신 글자로 쓴다. */
+    & > b.none {
+      @apply font-kr text-body leading-body font-normal tracking-normal text-text-2;
+    }
+  }
+
+  .hero-left {
+    container-type: inline-size;
+  }
+  /* 칸보다 넓어지지 않게 숫자 길이에 맞춰 줄인다. */
+  .hero-figure {
+    @apply mt-4.5 font-num leading-hero font-light tracking-hero whitespace-nowrap tabular-nums;
+    font-size: min(var(--text-hero), 34cqw);
+    &.long {
+      font-size: min(var(--text-hero), 24cqw);
+    }
+    /* 천 단위 쉼표의 꼬리가 아래 줄에 닿지 않게 한다. */
+    padding-bottom: 0.08em;
+    & sup {
+      @apply top-0 ml-1.5 align-top leading-none tracking-normal text-text-2;
+      font-size: 0.28em;
+    }
+    &.none {
+      @apply font-kr text-body leading-body font-normal tracking-normal text-text-2;
+    }
+  }
+
+  /* DESIGN §6.5 태그 */
+  .tag {
+    @apply inline-flex h-7 items-center rounded-xs border border-line px-2 text-label whitespace-nowrap;
+    &.accent {
+      @apply border-accent bg-accent text-white;
+    }
+    &.ink {
+      @apply border-ink bg-ink text-white;
+    }
+    &.line {
+      @apply border-ink;
+    }
+    &.dashed {
+      @apply border-dashed text-text-2;
+    }
+  }
+
+  /* DESIGN §6.6 표 */
+  .table {
+    @apply w-full min-w-180 border-collapse text-left text-body;
+    & th {
+      @apply border-b border-ink px-2 pb-2 text-label font-normal text-text-2;
+    }
+    & td {
+      @apply h-13 max-w-72 border-b border-line px-2 pointer-coarse:h-13;
+    }
+    & th.num {
+      @apply text-right;
+    }
+    & td.num {
+      @apply text-right font-num text-h3 font-light tracking-krb whitespace-nowrap tabular-nums;
+    }
+    & td.num.none {
+      @apply font-kr text-body tracking-normal text-text-2;
+    }
+    & td.key {
+      @apply font-num font-medium;
+    }
+  }
+
+  /* 두 줄짜리 차시 지표와 퀴즈 설명에 같은 높이의 줄을 배정한다. */
+  .lesson-table {
+    & td {
+      @apply py-2;
+    }
+    & td.num {
+      @apply font-sans text-ui leading-5.5 font-normal tracking-normal;
+    }
+    & td.num small {
+      @apply font-kr leading-5;
+    }
+  }
+
+  /* 안의 절대 위치 요소(sr-only)가 화면 폭을 넓히지 않게 기준을 여기에 둔다. */
+  .scroll-x {
+    @apply relative overflow-x-auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  /* 표의 행 아래에 펼친 긴 글. 표를 넓히지 않고, 표를 옆으로 넘겨도 화면 안에 있다. */
+  .row-detail {
+    @apply sticky left-2 w-0;
+    min-width: min(100%, calc(100vw - 3rem));
+  }
+  /* 긴 표에서도 버튼이 보이는 화면 가운데를 따라온다. */
+  .scroll-side {
+    @apply pointer-events-none absolute inset-y-0 flex;
+  }
+  .scroll-button {
+    top: 45vh;
+    bottom: 45vh;
+    @apply pointer-events-auto sticky my-auto grid size-9 place-items-center rounded-pill border border-line bg-white/70 text-body text-ink backdrop-blur-sm pointer-coarse:size-11;
+  }
+}

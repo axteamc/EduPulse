@@ -1,0 +1,210 @@
+{
+  "items": [
+    {
+      "id": "1",
+      "title": "시나리오·선정 근거",
+      "owner": "D",
+      "reference": "제품 세부명세 §1~3",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "참여 담당자와 문제·선정 이유 및 제출 기획서 확인"
+    },
+    {
+      "id": "2",
+      "title": "구조·품질 분석",
+      "owner": "A",
+      "reference": "03 데이터 조사 정의서",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제공 자료 조사와 정제 전후 전 기관 대사, clean 독립 비교"
+    },
+    {
+      "id": "3",
+      "title": "RDB·ERD·적재",
+      "owner": "A",
+      "reference": "contracts/schema.sql",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제출본 ERD·DDL·적재 도구와 실제 대사 확인"
+    },
+    {
+      "id": "4",
+      "title": "API 계층",
+      "owner": "D",
+      "reference": "contracts/openapi.yaml",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제출 버전의 API 동작 및 계층 대조"
+    },
+    {
+      "id": "5",
+      "title": "인증·역할",
+      "owner": "D",
+      "reference": "DQ1 기관 격리 시험",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제출본 기관 격리·역할 거절 재현"
+    },
+    {
+      "id": "6",
+      "title": "제공 LLM",
+      "owner": "B",
+      "reference": "B3.1 로컬 형식 시험",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제공 API 합성 연동 또는 대체 인정 기록, 인정 모델의 U3와 NFR-06 사람 평가"
+    },
+    {
+      "id": "7",
+      "title": "수정·승인",
+      "owner": "B",
+      "reference": "요구사항 §결재 및 reports",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "문서 버전·반려·승인본 잠금과 승인 이력 확인"
+    },
+    {
+      "id": "8",
+      "title": "전달·확인",
+      "owner": "C",
+      "reference": "D1.2 모의 수신",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "U4 승인 전 0, 발송 전 0, 발송 후 지정처 승인본 일치 1, 타인·중복 0"
+    },
+    {
+      "id": "9",
+      "title": "웹",
+      "owner": "D",
+      "reference": "web",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "제출 화면별 정상·오류·복구 검수"
+    },
+    {
+      "id": "10",
+      "title": "예외·호출 기록",
+      "owner": "B",
+      "reference": "PROJECT 43행",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "안전한 입력·응답 전문과 템플릿 재현, 오류 노출 검사"
+    },
+    {
+      "id": "11",
+      "title": "핵심 시험",
+      "owner": "D",
+      "reference": "07 테스트 결과서",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "세 종류 F01~F08 및 U5 교대·U6 혼합 부하와 회귀"
+    },
+    {
+      "id": "12",
+      "title": "실행·배포",
+      "owner": "D",
+      "reference": "docs/operations/cloudrun.md 합성 시연판",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "U7 재현, Docker·환경 예시·배포 버전 대조"
+    },
+    {
+      "id": "13",
+      "title": "데이터 이용 원칙",
+      "owner": "전원",
+      "reference": "PROJECT 41행",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "서약·자료별 이용 근거, 식별자 외부 조회 금지 및 교육 종료 후 기한 내 원본 폐기 증빙"
+    },
+    {
+      "id": "S1",
+      "title": "서비스 기획 및 설계서",
+      "owner": "D 시니어",
+      "reference": "참조본 manifest.json S1",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "기획·설계와 03 조사 결과 검수"
+    },
+    {
+      "id": "S2",
+      "title": "코드 저장소",
+      "owner": "D 시니어",
+      "reference": "참조본 manifest.json S2",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "팀 저장소·제출 버전과 재현 검수"
+    },
+    {
+      "id": "S3",
+      "title": "실행 결과 및 시연 영상",
+      "owner": "D 시니어",
+      "reference": "참조본 manifest.json S3",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "실행 화면·시연 영상과 실제 도착 검수"
+    },
+    {
+      "id": "S4",
+      "title": "구축 및 운영 가이드",
+      "owner": "D 시니어",
+      "reference": "참조본 manifest.json S4",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "구축·운영 절차 재현 검수"
+    },
+    {
+      "id": "S5",
+      "title": "트러블슈팅 보고서",
+      "owner": "전원(담당 사례별)",
+      "reference": "참조본 manifest.json S5",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "담당자별 원인·해결·재검증 검수"
+    },
+    {
+      "id": "S6",
+      "title": "최종 발표 자료",
+      "owner": "D 시니어",
+      "reference": "참조본 manifest.json S6",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "발표 자료·최종 보고서 검수"
+    },
+    {
+      "id": "S7",
+      "title": "데이터 활용 명세서",
+      "owner": "A 담당",
+      "reference": "참조본 manifest.json S7",
+      "reviewed": null,
+      "actual": null,
+      "remaining": "운영팀 전용 양식·마감과 제출 방법 검수"
+    }
+  ],
+  "pending": {
+    "현행": {
+      "reference": "제품 §7 비교안과 sample.json 합성 검산",
+      "remaining": "담당자 절차·불편, A 실측과 준비 분, 마감 허용치"
+    },
+    "모델": {
+      "reference": "PROJECT 모델 선택 허용, B3.1 형식 고정 58/60 및 별도 28/30",
+      "remaining": "과제 측 대체 인정 또는 제공 API 합성 전용 연동, 사람 평가"
+    },
+    "전달": {
+      "reference": "시험 이메일 우선안, manifest email-arrival·slack-arrival 모의",
+      "remaining": "승인 채널과 별도 계정으로 자체 합성 자료 U4 및 복구"
+    },
+    "제출": {
+      "reference": "D1.2 비공개 참조본 S1~S7",
+      "remaining": "실제 제출 저장소·버전·검수자·검수일·증거, 운영팀 양식"
+    },
+    "서약": {
+      "reference": "PROJECT 및 manifest security-pledge 미완료",
+      "remaining": "제출 증빙, 교육 목적·기간·기기·저장·폐기 책임"
+    },
+    "환경": {
+      "reference": "검증 작업명세 §2 로컬 전용 조건",
+      "remaining": "실행 범위별 명시적 허용과 실제 경로·격리·노출 검사"
+    }
+  }
+}

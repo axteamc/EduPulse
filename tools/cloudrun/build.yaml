@@ -1,0 +1,27 @@
+# 저장소 루트에서 실행한다: gcloud builds submit --config tools/cloudrun/build.yaml
+# 업로드 목록은 .gitignore가 거른다. .env와 자료 파일은 올라가지 않는다.
+options:
+  env: [DOCKER_BUILDKIT=1]
+steps:
+  # Cloud Build의 Docker는 server/.dockerignore의 `!**/*.py`를 하위 폴더에 적용하지 못한다.
+  - name: gcr.io/cloud-builders/docker
+    id: api
+    waitFor: ["-"]
+    entrypoint: sh
+    args:
+      - -ec
+      - |
+        rm server/.dockerignore
+        # 학습 시스템을 대신하는 시뮬레이터. 정답은 만들자마자 버린다(modules/ingest/collector.py).
+        cp server/assembled.py server/main.py
+        cp -r tools/sim server/sim
+        docker build -t "${_REPO}/api:${_TAG}" server
+        docker run --rm -e D0_MODE=local "${_REPO}/api:${_TAG}" python -c "import main, worker"
+  - name: gcr.io/cloud-builders/docker
+    id: web-base
+    waitFor: ["-"]
+    args: [build, --build-arg, VITE_SIGNUP=1, -t, web-base, web]
+  - name: gcr.io/cloud-builders/docker
+    waitFor: [web-base]
+    args: [build, --build-arg, WEB=web-base, -t, "${_REPO}/web:${_TAG}", -f, tools/cloudrun/web.Dockerfile, tools/cloudrun]
+images: ["${_REPO}/api:${_TAG}", "${_REPO}/web:${_TAG}"]

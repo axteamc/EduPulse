@@ -1,0 +1,1072 @@
+{
+  "upload": {
+    "step": "A5.2",
+    "schema": "Upload",
+    "before": {
+      "file": "events.csv",
+      "from": "2025-02-03",
+      "until": "2025-03-03",
+      "unit": "PERCENT"
+    },
+    "after": {
+      "file": "events.csv",
+      "from": "2025-02-03",
+      "until": "2025-03-03",
+      "unit": "PERCENT",
+      "source": "SIMULATED",
+      "courses": "courses.json",
+      "eventLessons": "event_lessons.csv",
+      "quizResults": "quiz_results.csv",
+      "questions": "questions.csv",
+      "enrollments": "enrollments.csv",
+      "roster": "roster.csv"
+    }
+  },
+  "batch": {
+    "step": "A5.2",
+    "schema": "Batch",
+    "before": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "state": "SUCCEEDED",
+      "errorCode": null,
+      "createdAt": "2025-03-03T00:10:00Z",
+      "finishedAt": "2025-03-03T00:10:00Z",
+      "from": "2025-02-03",
+      "until": "2025-03-03",
+      "unit": "PERCENT",
+      "fileHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ruleVersion": "v1"
+    },
+    "after": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "state": "SUCCEEDED",
+      "errorCode": null,
+      "createdAt": "2025-03-03T00:10:00Z",
+      "finishedAt": "2025-03-03T00:10:00Z",
+      "from": "2025-02-03",
+      "until": "2025-03-03",
+      "unit": "PERCENT",
+      "fileHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ruleVersion": "v1",
+      "source": "SIMULATED"
+    }
+  },
+  "quality": {
+    "step": "A5.2",
+    "schema": "Quality",
+    "before": {
+      "total": 1200,
+      "accepted": 1190,
+      "duplicate": 6,
+      "quarantined": 4,
+      "recovered": 3,
+      "excluded": 2,
+      "issues": [
+        {
+          "code": "MISSING_USER",
+          "rows": 3
+        }
+      ]
+    },
+    "after": {
+      "total": 1200,
+      "accepted": 1190,
+      "duplicate": 6,
+      "quarantined": 4,
+      "recovered": 3,
+      "excluded": 2,
+      "issues": [
+        {
+          "code": "MISSING_USER",
+          "rows": 3
+        }
+      ],
+      "namesChecked": false
+    }
+  },
+  "lessons": {
+    "step": "A5.2",
+    "schema": "LessonReport",
+    "before": null,
+    "after": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": "C1",
+      "courseTitle": "Java 객체지향 기초",
+      "source": "SIMULATED",
+      "state": "SELECTED",
+      "items": [
+        {
+          "lessonId": "L02",
+          "position": 2,
+          "title": "생성자와 객체 생성",
+          "type": "PRACTICE",
+          "objective": "생성자로 객체를 초기화한다",
+          "judgment": "CHECK_FIRST",
+          "learners": 30,
+          "notAdvanced": {
+            "numerator": 10,
+            "denominator": 26,
+            "rate": 38.5
+          },
+          "repeated": {
+            "numerator": 6,
+            "denominator": 30,
+            "rate": 20.0
+          },
+          "askers": {
+            "numerator": 9,
+            "denominator": 30,
+            "rate": 30.0
+          },
+          "questions": 12,
+          "classification": "DONE",
+          "concepts": [
+            {
+              "conceptId": "K03",
+              "name": "생성자 호출",
+              "wrong": {
+                "numerator": 4,
+                "denominator": 22,
+                "rate": 18.2
+              },
+              "questions": 2,
+              "askers": 2
+            },
+            {
+              "conceptId": "K04",
+              "name": "기본 생성자",
+              "wrong": {
+                "numerator": 11,
+                "denominator": 22,
+                "rate": 50.0
+              },
+              "questions": 9,
+              "askers": 7
+            }
+          ]
+        },
+        {
+          "lessonId": "L03",
+          "position": 3,
+          "title": "메서드와 매개변수",
+          "type": "THEORY",
+          "objective": "메서드에 값을 전달한다",
+          "judgment": null,
+          "learners": 18,
+          "notAdvanced": {
+            "numerator": 0,
+            "denominator": 15,
+            "rate": 0.0
+          },
+          "repeated": {
+            "numerator": 2,
+            "denominator": 18,
+            "rate": 11.1
+          },
+          "askers": null,
+          "questions": 0,
+          "classification": "NONE",
+          "concepts": [
+            {
+              "conceptId": "K05",
+              "name": "매개변수",
+              "wrong": null,
+              "questions": null,
+              "askers": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "lessons_provided": {
+    "step": "A5.2",
+    "schema": "LessonReport",
+    "before": null,
+    "after": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": "C1",
+      "courseTitle": null,
+      "source": "PROVIDED",
+      "state": "NO_LESSON_INFO",
+      "items": []
+    }
+  },
+  "assignments": {
+    "step": "A5.2",
+    "schema": "AssignmentPage",
+    "before": null,
+    "after": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000008",
+          "accountId": "00000000-0000-4000-8000-000000000005",
+          "courseId": "C1",
+          "startOn": "2025-02-24",
+          "endOn": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "accountId": "00000000-0000-4000-8000-000000000005",
+          "courseId": null,
+          "startOn": "2025-02-24",
+          "endOn": "2025-03-31"
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "questions": {
+    "step": "B4.2",
+    "schema": "QuestionPage",
+    "before": null,
+    "after": {
+      "items": [
+        {
+          "questionId": "Q0001",
+          "lessonId": "L02",
+          "askedAt": "2025-03-03T00:10:00Z",
+          "text": "기본 생성자는 언제 자동으로 만들어지나요?",
+          "label": "CONCEPT",
+          "conceptId": "K04"
+        },
+        {
+          "questionId": "Q0002",
+          "lessonId": "L02",
+          "askedAt": "2025-03-03T00:10:00Z",
+          "text": "[이름] 님 자료는 어디에 있나요?",
+          "label": "OTHER",
+          "conceptId": null
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "generate_weekly": {
+    "step": "B4.2",
+    "schema": "Generate",
+    "before": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": null,
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1
+    },
+    "after": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": null,
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "kind": "ORG_SUMMARY"
+    }
+  },
+  "generate_improvement": {
+    "step": "B4.2",
+    "schema": "Generate",
+    "before": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": "C1",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1
+    },
+    "after": {
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "weekStart": "2025-02-24",
+      "courseId": "C1",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "kind": "COURSE_IMPROVEMENT",
+      "teacherNote": "실습 시간이 짧았습니다."
+    }
+  },
+  "report_weekly": {
+    "step": "B4.2",
+    "schema": "Report",
+    "before": {
+      "reportId": "00000000-0000-4000-8000-000000000004",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": null,
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": null,
+        "metricVersion": "v1",
+        "rendererVersion": "r1"
+      },
+      "body": "이번 주 학습 현황입니다.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z"
+    },
+    "after": {
+      "reportId": "00000000-0000-4000-8000-000000000004",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": null,
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": null,
+        "metricVersion": "v1",
+        "rendererVersion": "r1",
+        "kind": "ORG_SUMMARY",
+        "source": "SIMULATED",
+        "lessons": [
+          {
+            "courseId": "C1",
+            "courseTitle": "Java 객체지향 기초",
+            "lessonId": "L02",
+            "title": "생성자와 객체 생성",
+            "position": 2,
+            "judgment": "CHECK_FIRST",
+            "notAdvanced": {
+              "numerator": 10,
+              "denominator": 26,
+              "rate": 38.5
+            },
+            "notAdvancedOthers": {
+              "numerator": 9,
+              "denominator": 90,
+              "rate": 10.0
+            },
+            "askers": {
+              "numerator": 9,
+              "denominator": 30,
+              "rate": 30.0
+            },
+            "concepts": [
+              {
+                "conceptId": "K03",
+                "name": "생성자 호출",
+                "wrong": {
+                  "numerator": 4,
+                  "denominator": 22,
+                  "rate": 18.2
+                },
+                "questions": 2,
+                "askers": 2
+              },
+              {
+                "conceptId": "K04",
+                "name": "기본 생성자",
+                "wrong": {
+                  "numerator": 11,
+                  "denominator": 22,
+                  "rate": 50.0
+                },
+                "questions": 9,
+                "askers": 7
+              }
+            ],
+            "excerpts": [
+              "기본 생성자는 언제 자동으로 만들어지나요?"
+            ]
+          }
+        ]
+      },
+      "body": "이번 주 학습 현황입니다.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z",
+      "kind": "ORG_SUMMARY"
+    }
+  },
+  "report_improvement": {
+    "step": "B4.2",
+    "schema": "Report",
+    "before": {
+      "reportId": "00000000-0000-4000-8000-000000000004",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": "C1",
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": null,
+        "metricVersion": "v1",
+        "rendererVersion": "r1"
+      },
+      "body": "이번 주 학습 현황입니다.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z"
+    },
+    "after": {
+      "reportId": "00000000-0000-4000-8000-000000000014",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000012",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": "C1",
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": null,
+        "metricVersion": "v1",
+        "rendererVersion": "r1",
+        "kind": "COURSE_IMPROVEMENT",
+        "source": "SIMULATED",
+        "lessons": [
+          {
+            "courseId": "C1",
+            "courseTitle": "Java 객체지향 기초",
+            "lessonId": "L02",
+            "title": "생성자와 객체 생성",
+            "position": 2,
+            "judgment": "CHECK_FIRST",
+            "notAdvanced": {
+              "numerator": 10,
+              "denominator": 26,
+              "rate": 38.5
+            },
+            "notAdvancedOthers": {
+              "numerator": 9,
+              "denominator": 90,
+              "rate": 10.0
+            },
+            "askers": {
+              "numerator": 9,
+              "denominator": 30,
+              "rate": 30.0
+            },
+            "concepts": [
+              {
+                "conceptId": "K03",
+                "name": "생성자 호출",
+                "wrong": {
+                  "numerator": 4,
+                  "denominator": 22,
+                  "rate": 18.2
+                },
+                "questions": 2,
+                "askers": 2
+              },
+              {
+                "conceptId": "K04",
+                "name": "기본 생성자",
+                "wrong": {
+                  "numerator": 11,
+                  "denominator": 22,
+                  "rate": 50.0
+                },
+                "questions": 9,
+                "askers": 7
+              }
+            ],
+            "excerpts": [
+              "기본 생성자는 언제 자동으로 만들어지나요?"
+            ]
+          }
+        ],
+        "teacherNote": "실습 시간이 짧았습니다."
+      },
+      "body": "기본 생성자 예제를 확인해 보세요.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z",
+      "kind": "COURSE_IMPROVEMENT"
+    }
+  },
+  "report_coaching": {
+    "step": "B5.2",
+    "schema": "Report",
+    "before": {
+      "reportId": "00000000-0000-4000-8000-000000000004",
+      "kind": "PERSONAL_COACHING",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": "C1",
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": {
+          "userId": "U1",
+          "lastActive": "2025-02-20",
+          "gapDays": 10,
+          "band": "WATCH",
+          "stalled": null
+        },
+        "metricVersion": "v1",
+        "rendererVersion": "r1"
+      },
+      "body": "이번 주 학습 현황입니다.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z"
+    },
+    "after": {
+      "reportId": "00000000-0000-4000-8000-000000000004",
+      "version": 1,
+      "status": "DRAFT",
+      "authorId": "00000000-0000-4000-8000-000000000005",
+      "parentId": null,
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "recipientId": "00000000-0000-4000-8000-000000000003",
+      "recipientVersion": 1,
+      "facts": {
+        "batchId": "00000000-0000-4000-8000-000000000001",
+        "weekStart": "2025-02-24",
+        "courseId": "C1",
+        "metrics": {
+          "observed": 40,
+          "active": 31,
+          "activeRate": 77.5,
+          "sessions": 90,
+          "meanMinutes": 18.5,
+          "progressPairs": 25,
+          "meanProgress": 42.0,
+          "watch": 6,
+          "high": 3,
+          "stalled": 2,
+          "riskTotal": 9
+        },
+        "personal": {
+          "userId": "U1",
+          "lastActive": "2025-02-20",
+          "gapDays": 10,
+          "band": "WATCH",
+          "stalled": null
+        },
+        "metricVersion": "v1",
+        "rendererVersion": "r1",
+        "kind": "PERSONAL_COACHING",
+        "source": "SIMULATED",
+        "support": {
+          "type": "RETURN",
+          "lastActive": "2025-02-20",
+          "gapDays": 10,
+          "otherCourseActive": false
+        }
+      },
+      "body": "다시 시작할 차시를 확인해 보세요.",
+      "approvedBy": null,
+      "approvedAt": null,
+      "sentAt": null,
+      "rejectionReason": null,
+      "deliveryId": null,
+      "updatedAt": "2025-03-03T00:10:00Z",
+      "kind": "PERSONAL_COACHING"
+    }
+  },
+  "reports": {
+    "step": "B4.2",
+    "schema": "ReportPage",
+    "before": {
+      "items": [
+        {
+          "reportId": "00000000-0000-4000-8000-000000000004",
+          "version": 1,
+          "status": "DRAFT",
+          "authorId": "00000000-0000-4000-8000-000000000005",
+          "parentId": null,
+          "generationId": "00000000-0000-4000-8000-000000000002",
+          "recipientId": "00000000-0000-4000-8000-000000000003",
+          "recipientVersion": 1,
+          "facts": {
+            "batchId": "00000000-0000-4000-8000-000000000001",
+            "weekStart": "2025-02-24",
+            "courseId": null,
+            "metrics": {
+              "observed": 40,
+              "active": 31,
+              "activeRate": 77.5,
+              "sessions": 90,
+              "meanMinutes": 18.5,
+              "progressPairs": 25,
+              "meanProgress": 42.0,
+              "watch": 6,
+              "high": 3,
+              "stalled": 2,
+              "riskTotal": 9
+            },
+            "personal": null,
+            "metricVersion": "v1",
+            "rendererVersion": "r1"
+          },
+          "body": "이번 주 학습 현황입니다.",
+          "approvedBy": null,
+          "approvedAt": null,
+          "sentAt": null,
+          "rejectionReason": null,
+          "deliveryId": null,
+          "updatedAt": "2025-03-03T00:10:00Z"
+        }
+      ],
+      "nextCursor": null
+    },
+    "after": {
+      "items": [
+        {
+          "reportId": "00000000-0000-4000-8000-000000000004",
+          "version": 1,
+          "status": "DRAFT",
+          "authorId": "00000000-0000-4000-8000-000000000005",
+          "parentId": null,
+          "generationId": "00000000-0000-4000-8000-000000000002",
+          "recipientId": "00000000-0000-4000-8000-000000000003",
+          "recipientVersion": 1,
+          "facts": {
+            "batchId": "00000000-0000-4000-8000-000000000001",
+            "weekStart": "2025-02-24",
+            "courseId": null,
+            "metrics": {
+              "observed": 40,
+              "active": 31,
+              "activeRate": 77.5,
+              "sessions": 90,
+              "meanMinutes": 18.5,
+              "progressPairs": 25,
+              "meanProgress": 42.0,
+              "watch": 6,
+              "high": 3,
+              "stalled": 2,
+              "riskTotal": 9
+            },
+            "personal": null,
+            "metricVersion": "v1",
+            "rendererVersion": "r1",
+            "kind": "ORG_SUMMARY",
+            "source": "SIMULATED",
+            "lessons": [
+              {
+                "courseId": "C1",
+                "courseTitle": "Java 객체지향 기초",
+                "lessonId": "L02",
+                "title": "생성자와 객체 생성",
+                "position": 2,
+                "judgment": "CHECK_FIRST",
+                "notAdvanced": {
+                  "numerator": 10,
+                  "denominator": 26,
+                  "rate": 38.5
+                },
+                "notAdvancedOthers": {
+                  "numerator": 9,
+                  "denominator": 90,
+                  "rate": 10.0
+                },
+                "askers": {
+                  "numerator": 9,
+                  "denominator": 30,
+                  "rate": 30.0
+                },
+                "concepts": [
+                  {
+                    "conceptId": "K03",
+                    "name": "생성자 호출",
+                    "wrong": {
+                      "numerator": 4,
+                      "denominator": 22,
+                      "rate": 18.2
+                    },
+                    "questions": 2,
+                    "askers": 2
+                  },
+                  {
+                    "conceptId": "K04",
+                    "name": "기본 생성자",
+                    "wrong": {
+                      "numerator": 11,
+                      "denominator": 22,
+                      "rate": 50.0
+                    },
+                    "questions": 9,
+                    "askers": 7
+                  }
+                ],
+                "excerpts": [
+                  "기본 생성자는 언제 자동으로 만들어지나요?"
+                ]
+              }
+            ]
+          },
+          "body": "이번 주 학습 현황입니다.",
+          "approvedBy": null,
+          "approvedAt": null,
+          "sentAt": null,
+          "rejectionReason": null,
+          "deliveryId": null,
+          "updatedAt": "2025-03-03T00:10:00Z",
+          "kind": "ORG_SUMMARY"
+        },
+        {
+          "reportId": "00000000-0000-4000-8000-000000000014",
+          "version": 1,
+          "status": "DRAFT",
+          "authorId": "00000000-0000-4000-8000-000000000005",
+          "parentId": null,
+          "generationId": "00000000-0000-4000-8000-000000000012",
+          "recipientId": "00000000-0000-4000-8000-000000000003",
+          "recipientVersion": 1,
+          "facts": {
+            "batchId": "00000000-0000-4000-8000-000000000001",
+            "weekStart": "2025-02-24",
+            "courseId": "C1",
+            "metrics": {
+              "observed": 40,
+              "active": 31,
+              "activeRate": 77.5,
+              "sessions": 90,
+              "meanMinutes": 18.5,
+              "progressPairs": 25,
+              "meanProgress": 42.0,
+              "watch": 6,
+              "high": 3,
+              "stalled": 2,
+              "riskTotal": 9
+            },
+            "personal": null,
+            "metricVersion": "v1",
+            "rendererVersion": "r1",
+            "kind": "COURSE_IMPROVEMENT",
+            "source": "SIMULATED",
+            "lessons": [
+              {
+                "courseId": "C1",
+                "courseTitle": "Java 객체지향 기초",
+                "lessonId": "L02",
+                "title": "생성자와 객체 생성",
+                "position": 2,
+                "judgment": "CHECK_FIRST",
+                "notAdvanced": {
+                  "numerator": 10,
+                  "denominator": 26,
+                  "rate": 38.5
+                },
+                "notAdvancedOthers": {
+                  "numerator": 9,
+                  "denominator": 90,
+                  "rate": 10.0
+                },
+                "askers": {
+                  "numerator": 9,
+                  "denominator": 30,
+                  "rate": 30.0
+                },
+                "concepts": [
+                  {
+                    "conceptId": "K03",
+                    "name": "생성자 호출",
+                    "wrong": {
+                      "numerator": 4,
+                      "denominator": 22,
+                      "rate": 18.2
+                    },
+                    "questions": 2,
+                    "askers": 2
+                  },
+                  {
+                    "conceptId": "K04",
+                    "name": "기본 생성자",
+                    "wrong": {
+                      "numerator": 11,
+                      "denominator": 22,
+                      "rate": 50.0
+                    },
+                    "questions": 9,
+                    "askers": 7
+                  }
+                ],
+                "excerpts": [
+                  "기본 생성자는 언제 자동으로 만들어지나요?"
+                ]
+              }
+            ],
+            "teacherNote": "실습 시간이 짧았습니다."
+          },
+          "body": "기본 생성자 예제를 확인해 보세요.",
+          "approvedBy": null,
+          "approvedAt": null,
+          "sentAt": null,
+          "rejectionReason": null,
+          "deliveryId": null,
+          "updatedAt": "2025-03-03T00:10:00Z",
+          "kind": "COURSE_IMPROVEMENT"
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "generation_call": {
+    "step": "B4.2",
+    "schema": "Call",
+    "before": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "requestId": "00000000-0000-4000-8000-000000000007",
+      "provider": "mock",
+      "model": "mock",
+      "templateVersion": "t1",
+      "safeInput": "가린 입력",
+      "safeOutput": "가린 출력",
+      "tokensIn": 120,
+      "tokensOut": 40,
+      "priceIn": 0.1,
+      "priceOut": 0.4,
+      "costUsd": 2.8e-05,
+      "startedAt": "2025-03-03T00:10:00Z",
+      "latencyMs": 700,
+      "result": "OK",
+      "errorCode": null
+    },
+    "after": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "requestId": "00000000-0000-4000-8000-000000000007",
+      "provider": "mock",
+      "model": "mock",
+      "templateVersion": "t1",
+      "safeInput": "가린 입력",
+      "safeOutput": "가린 출력",
+      "tokensIn": 120,
+      "tokensOut": 40,
+      "priceIn": 0.1,
+      "priceOut": 0.4,
+      "costUsd": 2.8e-05,
+      "startedAt": "2025-03-03T00:10:00Z",
+      "latencyMs": 700,
+      "result": "OK",
+      "errorCode": null,
+      "analysisId": null,
+      "purgedAt": null
+    }
+  },
+  "purged_call": {
+    "step": "B4.2",
+    "schema": "Call",
+    "before": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "generationId": "00000000-0000-4000-8000-000000000002",
+      "requestId": "00000000-0000-4000-8000-000000000007",
+      "provider": "mock",
+      "model": "mock",
+      "templateVersion": "t1",
+      "safeInput": "가린 입력",
+      "safeOutput": "가린 출력",
+      "tokensIn": 120,
+      "tokensOut": 40,
+      "priceIn": 0.1,
+      "priceOut": 0.4,
+      "costUsd": 2.8e-05,
+      "startedAt": "2025-03-03T00:10:00Z",
+      "latencyMs": 700,
+      "result": "OK",
+      "errorCode": null
+    },
+    "after": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "generationId": null,
+      "requestId": "00000000-0000-4000-8000-000000000007",
+      "provider": "mock",
+      "model": "mock",
+      "templateVersion": "t1",
+      "safeInput": null,
+      "safeOutput": null,
+      "tokensIn": 120,
+      "tokensOut": 40,
+      "priceIn": 0.1,
+      "priceOut": 0.4,
+      "costUsd": 2.8e-05,
+      "startedAt": "2025-03-03T00:10:00Z",
+      "latencyMs": 700,
+      "result": "OK",
+      "errorCode": null,
+      "analysisId": "00000000-0000-4000-8000-00000000000a",
+      "purgedAt": "2025-04-03T00:00:00Z"
+    }
+  },
+  "support": {
+    "step": "B5.2",
+    "schema": "SupportPage",
+    "before": null,
+    "after": {
+      "items": [
+        {
+          "userId": "U1",
+          "courseId": "C1",
+          "type": "COURSE_PLAN",
+          "lastActive": "2025-02-20",
+          "gapDays": 10,
+          "otherCourseActive": true,
+          "available": true,
+          "excludedReason": null
+        },
+        {
+          "userId": "U2",
+          "courseId": "C1",
+          "type": null,
+          "lastActive": "2025-03-01",
+          "gapDays": 1,
+          "otherCourseActive": false,
+          "available": false,
+          "excludedReason": "RECENT"
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "recipient": {
+    "step": "B5.2",
+    "schema": "Recipient",
+    "before": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "version": 1,
+      "userId": null,
+      "channel": "EMAIL",
+      "maskedLabel": "운영 담당",
+      "available": true
+    },
+    "after": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "version": 1,
+      "userId": null,
+      "channel": "EMAIL",
+      "maskedLabel": "운영 담당",
+      "available": true,
+      "linkedAccount": false
+    }
+  },
+  "home": {
+    "step": "D2.2",
+    "schema": "Home",
+    "before": null,
+    "after": {
+      "weekStart": "2025-02-24",
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "source": "SIMULATED",
+      "state": "SELECTED",
+      "selected": [
+        {
+          "courseId": "C1",
+          "courseTitle": "Java 객체지향 기초",
+          "lessonId": "L02",
+          "title": "생성자와 객체 생성",
+          "position": 2,
+          "judgment": "CHECK_FIRST"
+        }
+      ],
+      "pendingApprovals": 1
+    }
+  },
+  "home_quiet": {
+    "step": "D2.2",
+    "schema": "Home",
+    "before": null,
+    "after": {
+      "weekStart": "2025-02-24",
+      "batchId": "00000000-0000-4000-8000-000000000001",
+      "source": "SIMULATED",
+      "state": "NONE_SELECTED",
+      "selected": [],
+      "pendingApprovals": 0
+    }
+  }
+}

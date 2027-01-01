@@ -1,6 +1,8 @@
 # EduPulse D0 개발 환경
 
-기준은 PR #5 병합본 `43c031d212de91dc35c1c76510f1df4a5e4ccac9`의 [DDL](contracts/schema.sql)과 [OpenAPI](contracts/openapi.yaml)다. D0에서 필요한 인증과 모의 명령만 실행한다. 웹·워커·실제 업무 처리와 D2는 포함하지 않는다.
+[C 이식 범위와 A·B 연결 방법](docs/c-integration.md)을 참고한다.
+
+기준은 PR #5 병합본 `43c031d212de91dc35c1c76510f1df4a5e4ccac9`의 [DDL](contracts/schema.sql)과 [OpenAPI](contracts/openapi.yaml)다. D0에서 필요한 인증과 모의 명령만 실행한다. 기본 구성에서는 웹·워커·실제 업무 처리와 D2를 실행하지 않는다.
 
 ## 로컬 실행
 
